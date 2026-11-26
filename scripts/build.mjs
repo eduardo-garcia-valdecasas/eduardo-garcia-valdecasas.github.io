@@ -18,7 +18,10 @@ for(const lang of ['', 'es/'])for(const page of ['index','research','teaching','
  const file=path.join(output,lang,page+'.html');
  let html=await fs.readFile(file,'utf8');
  html='<!doctype html>\n'+html.replace(/^\s*<!doctype html>\s*/i,'');
+ html=html.replace(/<header id="title-block-header" class="quarto-title-block"><\/header>/,'');
  if(page==='404'||page==='thanks')html=html.replace('<head>','<head><meta name="robots" content="noindex">');
+ // GitHub Pages serves 404.html at any missing path, so its local links must be root-relative.
+ if(page==='404')html=html.replace(/(href|src)="(?![a-z]+:|#|\/)([^"]*)"/gi,(m,attr,url)=>`${attr}="${new URL(url,'https://x/'+lang).pathname}${url.includes('?')?url.slice(url.indexOf('?')).split('#')[0]:''}${url.includes('#')?url.slice(url.indexOf('#')):''}"`);
  await fs.writeFile(file,html);
 }
 await fs.writeFile(path.join(output,'.nojekyll'),'');

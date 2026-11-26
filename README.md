@@ -4,11 +4,17 @@ English: <https://eduardo-garcia-valdecasas.github.io/>
 
 Español: <https://eduardo-garcia-valdecasas.github.io/es/>
 
-A bilingual Quarto website prepared for free GitHub Pages hosting. The public address currently shows only a temporary offline notice; the academic pages and assets are excluded from publication. The five pages are Me, Research, Teaching, Outreach and Talks. The PhD and outreach sections provide protected email links.
+A bilingual Quarto website prepared for free GitHub Pages hosting. The public address currently shows only a temporary offline notice; the academic pages and assets are excluded from publication. The five pages are About, Research, Teaching, Outreach and Talks. The PhD and outreach sections provide protected email links.
 
 ## Updating the content
 
-The editable content is in **source/data/content.json**. It contains the bilingual bio, current role, publications, courses, supervised projects, outreach videos and research talks. English and Spanish share the same scientific records, while the interface and summaries are translated.
+The editable content is in **source/data/content.json**. It contains the bilingual bio, current role, positions, education, publications, courses, supervised projects, outreach videos and research talks. English and Spanish share the same scientific records, while the interface and summaries are translated. A field can be a plain string, used in both languages, or an object with `en` and `es` versions.
+
+When you change the content, also update `updated` (YYYY-MM-DD): the footer of every page shows it as the last-updated date.
+
+Each talk has a `title`, a `date`, an `event` and a `place`, plus optional `event_url`, `slides_url`, `video_url` and `programme_url`. Where an event page is linked, the title follows the event page; talks without links come from the CV. The page says so in a note under the list.
+
+Each research area lists arXiv IDs in `papers`; the Research page shows the first three as titled links, newest first.
 
 The page generator in **scripts/generate-pages.mjs** controls page layout and interface wording. It generates the `.qmd` pages before rendering; edits to generated pages are replaced at the next build. The design is in **source/assets/site.css** and the page shell is in **source/templates/page.html**.
 
@@ -61,6 +67,6 @@ YouTube is an external service with its own availability and privacy policy. Hos
 
 ## Content sources
 
-Publication links point to INSPIRE, arXiv and the journal. Talks link to verified event programmes, slides or recordings when available. The Teaching page focuses on Classical Mechanics and Physics II at ETSIAE, planned HTML solution animations, and a compact summary of earlier UAM teaching and BSc supervision. The current UPM role and October 2026 start date were supplied by Eduardo.
+Publication links point to INSPIRE, arXiv and the journal. Talks link to verified event programmes, slides or recordings when available. The Teaching page lists Classical Mechanics at ETSIAE (2026/27), the planned HTML solution animations, earlier UAM teaching and the six co-supervised BSc theses. Teaching, positions, education and the talk list were checked against Eduardo’s CV of 24 November 2026. Physics II was removed on 26 November 2026 because the CV lists only Classical Mechanics for 2026/27; add it back in `teaching` if it applies.
 
 The photograph and research content belong to their respective owners. The photograph was provided by Eduardo for this site.

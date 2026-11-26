@@ -22,3 +22,91 @@
 .research-order{font-size:14px;line-height:1.85;max-width:810px;color:var(--muted);margin:-8px 0 22px}.current-courses{padding-bottom:36px}.current-courses .course{padding-top:22px}.current-courses .course h2{margin-bottom:0}.materials-note h2{font-family:var(--sans);font-size:17px;font-weight:500;line-height:1.5;letter-spacing:0;margin-bottom:6px}.dynamics-figure text{font:11px var(--mono);fill:var(--muted)}.teaching-history{border-top:1px solid var(--line);padding:30px 0 75px}.teaching-history h2{font-family:var(--sans);font-size:17px;font-weight:500;letter-spacing:0;margin-bottom:13px}.teaching-history p{font-size:13px;line-height:1.95;max-width:980px;color:var(--muted)}@media(max-width:650px){.research-order{font-size:13px;margin-top:-7px;margin-bottom:12px}.current-courses{padding-bottom:2px}.current-courses .course{margin-bottom:27px}.materials-note h2{font-size:16px}.teaching-history{padding-top:25px;padding-bottom:48px}.teaching-history p{font-size:12px}}
 
 @media(max-width:650px){.ads-figure{display:block;max-width:300px;margin:28px auto 0}.ads-figure .figure-caption{font-size:9px;letter-spacing:.1em}}
+
+
+/* ---- Review of November 2026: readability, list spacing and new sections ---- */
+ol,ul{padding:0}
+.academic-list,.publication-list,.material-list,.area-papers{list-style:none;padding:0}
+/* Minimum text sizes: nothing below 12px on screen. */
+.eyebrow,.section-label{font-size:12px}
+.figure-caption{font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;line-height:1.6;text-align:left;margin-top:12px;max-width:380px}
+.publication .authors,.publication .journal{font-size:13px}
+.resource-links{font-size:13px;letter-spacing:0}
+.results-count,.year-filters button{font-size:12px}
+.academic-list time,.academic-list .date{font-size:12px}
+.academic-list span.detail{font-size:14px}
+.education-summary .year{font-size:12px}
+.education-summary p{font-size:14px}
+.contact-band p{font-size:15px}
+.talk-item time{font-size:12px}
+.talk-item p{font-size:14px}
+.talk-item .resource-links{font-size:13px}
+.talk-year>summary .talk-count{font-size:12px}
+.video-card .video-meta{font-size:12px;letter-spacing:.04em}
+.video-duration{font-size:12px}
+.video-date{color:var(--muted);font-weight:400}
+.archive-note{font-size:13px}
+.footer-inner p{font-size:12px}
+.footer-inner nav{font-size:13px}
+.footer-inner .copyright{font-size:12px;font-family:var(--sans);text-align:right;line-height:1.6}
+.bib-link{font-size:14px}
+/* Research areas: selected papers by title. */
+.area-papers-label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+.area-papers{margin-top:8px;font-size:14px;line-height:1.6}
+.area-papers li{padding:4px 0}
+.area-papers a{color:var(--accent)}
+.area-papers a:hover{text-decoration:underline}
+.area-papers .paper-year{color:var(--muted)}
+/* Research interests without dangling separators. */
+.research-strip .interests{flex-wrap:wrap;row-gap:4px}
+.research-strip .interests span+span:before{content:"·";color:#9baea3;margin-right:26px}
+/* Education: heading plus grid. */
+.education-summary{display:block;padding:30px 0 65px;border-top:1px solid var(--line)}
+.education-summary>h2{margin-bottom:18px}
+.education-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:35px}
+.background-section h2{margin-top:14px}
+/* Contact band with three actions. */
+.contact-band .button-row{flex-wrap:wrap;justify-content:flex-end;max-width:520px}
+/* Teaching. */
+.current-courses{display:block}
+.current-courses>h2{margin-bottom:16px}
+.current-courses .course h2{margin-bottom:8px}
+.course .description{font-size:15px;max-width:640px}
+.teaching-history .plain-list{list-style:disc;padding-left:1.2em;font-size:15px;line-height:1.8;max-width:900px}
+.teaching-history .plain-list li+li{margin-top:6px}
+.supervision-section{padding:0 0 80px}
+.supervision-section h2{font-family:var(--sans);font-size:17px;font-weight:500;letter-spacing:0;margin-bottom:8px}
+.supervision-section>p{font-size:15px;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+.supervision-table{font-size:14px}
+.supervision-table td:first-child{width:auto;white-space:nowrap}
+.supervision-table td:nth-child(3){font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.supervision-table td:last-child{font-family:var(--sans);font-size:14px;width:auto;color:var(--text)}
+.supervision-table th{font-size:12px}
+@media(max-width:860px){.contact-band .button-row{justify-content:flex-start}}
+@media(max-width:650px){
+ .eyebrow,.section-label{font-size:12px}
+ .figure-caption,.ads-figure .figure-caption{font-size:12px;letter-spacing:0;text-align:center;margin-left:auto;margin-right:auto}
+ .education-grid{grid-template-columns:1fr;gap:25px}
+ .academic-list li{grid-template-columns:78px 1fr;gap:14px}
+ .publication .pub-year,.academic-list .date,.talk-item time,.year-filters button,.talk-year>summary .talk-count,.video-card .video-meta,.archive-note,.footer-inner p,.resource-links,.talk-item .resource-links,.area-links{font-size:12px}
+ .publication .authors,.publication .journal,.talk-item p{font-size:13px}
+ .supervision-table{display:table;font-size:13px}
+ .supervision-table thead{display:none}
+ .supervision-table tbody{display:block}
+ .supervision-table tr{display:grid;grid-template-columns:1fr auto;gap:4px 14px;border-top:1px solid var(--line);padding:16px 0}
+ .supervision-table td{display:block;padding:0;border:0;white-space:normal}
+ .supervision-table td:first-child{grid-column:1;grid-row:1;font-size:14px}
+ .supervision-table td:nth-child(2){grid-column:1/3;grid-row:2}
+ .supervision-table td:nth-child(3){grid-column:2;grid-row:1;text-align:right;font-size:12px}
+ .supervision-table td:last-child{grid-column:1/3;grid-row:3;font-size:13px;color:var(--muted)}
+ .footer-inner .copyright{display:block;text-align:left;margin-top:18px}
+ .research-strip .interests span+span:before{margin-right:12px}
+}
+@media(max-width:860px){.footer-inner .copyright{display:block}}
+.research-strip .section-label{width:auto;white-space:nowrap}
+.scientific-figure .figure-caption{text-align:center;margin-left:auto;margin-right:auto}
+.publication .pub-year,.course .course-meta{font-size:12px}
+.materials-note p{font-size:14px}
+.page-hero h1{margin-top:0}
+@media(max-width:650px){.research-strip .interests{flex-direction:column;align-items:flex-start;gap:2px}.research-strip .interests span+span:before{content:none}}
