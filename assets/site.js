@@ -57,6 +57,16 @@
     iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';
     player.append(iframe);button.replaceWith(player);iframe.focus();
   }));
+  // Open any collapsed section that holds the linked target (e.g. teaching.html#slides).
+  const openTarget=()=>{
+    if(!location.hash)return;
+    let target;try{target=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch(e){return;}
+    if(!target)return;
+    let closed=false;
+    for(let d=target.closest('details');d;d=d.parentElement&&d.parentElement.closest('details')){if(!d.open){d.open=true;closed=true;}}
+    if(closed)requestAnimationFrame(()=>target.scrollIntoView());
+  };
+  openTarget();window.addEventListener('hashchange',openTarget);
   document.querySelectorAll('[data-contact]').forEach(link=>{
     link.addEventListener('click',()=>{
       const address=link.dataset.contact.split('.').map(n=>String.fromCharCode(parseInt(n,36)^73)).join('');
