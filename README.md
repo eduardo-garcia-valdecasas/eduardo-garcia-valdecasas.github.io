@@ -38,6 +38,10 @@ Use **source/publications.bib** for the downloadable bibliography. Update that f
 
 `kind` can be `notes`, `exercises`, `animation` or `video`. Use a full YouTube URL for a video. Use `assets/materials/...` for local files: the generator adjusts this path for Spanish pages. The Teaching page lists resources automatically; until resources exist it shows a short notice.
 
+### Adding class slides or a new version of the notes
+
+The Classical Mechanics slides and preliminary notes live in **source/assets/materials/mecanica-clasica/** (`diapositivas/` and `apuntes/`) and are listed under `course_materials` in `source/data/content.json`. To add the slides of a class, copy the latest version of the PDF to `diapositivas/` as `YYYY-MM-DD_topic_teoria.pdf` or `YYYY-MM-DD_topic_problemas.pdf`, and add an entry at the top of `course_materials.slides` with its `date`, `topic` (the course topic number), bilingual `title`, `kind` (`theory` or `problems`), `url` and number of `pages`. The Teaching page shows the file size automatically. To update the notes, replace the PDF in `apuntes/` and change `version` and `pages` under `course_materials.notes`.
+
 ### Adding a YouTube recording
 
 Add an entry under `outreach` or `recorded_talks`, following an existing record, with the 11-character video `id`, title, channel, URL, upload date and duration in seconds. Outreach records also contain `summary_en` and `summary_es`. A privacy-enhanced YouTube player loads when a visitor chooses to play. The direct YouTube link is always available.
