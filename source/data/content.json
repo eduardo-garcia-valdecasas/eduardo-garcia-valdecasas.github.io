@@ -883,12 +883,19 @@
       "year": "2026/27",
       "term_en": "Second semester",
       "term_es": "Segundo cuatrimestre",
-      "facts_en": [],
-      "facts_es": [],
+      "facts_en": [
+        "ETSIAE · UPM",
+        "BSc in Aerospace Engineering"
+      ],
+      "facts_es": [
+        "ETSIAE · UPM",
+        "Grado en Ingeniería Aeroespacial"
+      ],
       "materials_note": {
         "en": "The materials for this course will appear here during the second semester.",
         "es": "Los materiales de esta asignatura aparecerán aquí durante el segundo cuatrimestre."
-      }
+      },
+      "school": "ETSIAE"
     }
   ],
   "supervision": [
