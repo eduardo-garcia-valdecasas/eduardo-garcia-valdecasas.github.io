@@ -1599,27 +1599,6 @@
         "es": "Dinámica relativa"
       }
     },
-    "notes": {
-      "title": {
-        "en": "Classical Mechanics: lecture notes (preliminary version)",
-        "es": "Mecánica Clásica: apuntes de teoría (versión preliminar)"
-      },
-      "url": "assets/materials/mecanica-clasica/apuntes/mecanica-clasica-apuntes-preliminares.pdf",
-      "pages": 486,
-      "version": "2026-11-30",
-      "origin": {
-        "en": "These notes are an adaptation of the official course notes, Teoría de Mecánica Clásica, by Manuel Ruiz Delgado, the course coordinator (ETSIAE, 2021). I took his notes and used AI (Claude, by Anthropic) to adapt them to my own preferences: the text, layout and figures have been rewritten, while the content, approach and notation come from the original. My sincere thanks to Manuel Ruiz Delgado for the original notes.",
-        "es": "Estos apuntes son una adaptación de los apuntes oficiales de la asignatura, Teoría de Mecánica Clásica, de Manuel Ruiz Delgado, coordinador de la asignatura (ETSIAE, 2021). He tomado sus apuntes y he utilizado inteligencia artificial (Claude, de Anthropic) para adaptarlos a mis preferencias: se han redactado de nuevo el texto, la maquetación y las figuras, mientras que el contenido, el enfoque y la notación proceden del original. Mi sincero agradecimiento a Manuel Ruiz Delgado por los apuntes originales."
-      },
-      "disclaimer": {
-        "en": "Preliminary version, under construction. These notes have not been fully reviewed and may contain errors. The official course notes remain the reference.",
-        "es": "Versión preliminar, en construcción. Estos apuntes no se han revisado por completo y pueden contener errores. La referencia de la asignatura siguen siendo los apuntes oficiales."
-      },
-      "errata": {
-        "en": "If you spot an error, please tell me, in class or by email. Thank you very much for helping to improve them!",
-        "es": "Si encuentras alguna errata, por favor, dímelo en clase o por correo. ¡Muchas gracias por ayudar a mejorarlos!"
-      }
-    },
     "slides_intro": {
       "en": "Slides that accompany the blackboard lectures.",
       "es": "Diapositivas que acompañan a las clases de pizarra."

@@ -4,7 +4,7 @@ English: <https://eduardo-garcia-valdecasas.github.io/>
 
 Español: <https://eduardo-garcia-valdecasas.github.io/es/>
 
-A bilingual Quarto website prepared for free GitHub Pages hosting. The public address currently shows only a temporary offline notice; the academic pages and assets are excluded from publication. The five pages are About, Research, Teaching, Outreach and Talks. The PhD and outreach sections provide protected email links.
+A bilingual Quarto website hosted for free on GitHub Pages at https://eduardo-garcia-valdecasas.github.io/ (Spanish at `/es/`). It was offline from 28 November 2026 and was published again on 1 December 2026. The five pages are About, Research, Teaching, Outreach and Talks. The PhD and outreach sections provide protected email links.
 
 ## Updating the content
 
@@ -38,9 +38,9 @@ Use **source/publications.bib** for the downloadable bibliography. Update that f
 
 `kind` can be `notes`, `exercises`, `animation` or `video`. Use a full YouTube URL for a video. Use `assets/materials/...` for local files: the generator adjusts this path for Spanish pages. The Teaching page lists resources automatically; until resources exist it shows a short notice.
 
-### Adding class slides or a new version of the notes
+### Adding class slides
 
-The Classical Mechanics slides and preliminary notes live in **source/assets/materials/mecanica-clasica/** (`diapositivas/` and `apuntes/`) and are listed under `course_materials` in `source/data/content.json`. To add the slides of a class, copy the latest version of the PDF to `diapositivas/` as `YYYY-MM-DD_topic_teoria.pdf` or `YYYY-MM-DD_topic_problemas.pdf`, and add an entry to `course_materials.slides` with its `date` (used only for ordering and to mark the most recent slides, never shown), `chapter` (the chapter of the notes it belongs to, not the syllabus topic), bilingual `title`, `kind` (`theory` or `problems`), `url` and number of `pages`. When a chapter appears for the first time, add its name under `course_materials.chapters`. The Teaching page groups the slides by chapter of the notes and shows each file size automatically. Each course in `teaching` is a collapsed panel; a course without materials shows its `materials_note`. Earlier teaching and supervision are in a collapsed panel at the end of the page. To update the notes, replace the PDF in `apuntes/` and change `version` and `pages` under `course_materials.notes`.
+The Classical Mechanics slides live in **source/assets/materials/mecanica-clasica/diapositivas/** and are listed under `course_materials` in `source/data/content.json`. To add the slides of a class, copy the latest version of the PDF to `diapositivas/` as `YYYY-MM-DD_topic_teoria.pdf` or `YYYY-MM-DD_topic_problemas.pdf`, and add an entry to `course_materials.slides` with its `date` (used only for ordering and to mark the most recent slides, never shown), `chapter` (the chapter of the notes it belongs to, not the syllabus topic), bilingual `title`, `kind` (`theory` or `problems`), `url` and number of `pages`. When a chapter appears for the first time, add its name under `course_materials.chapters`. The Teaching page groups the slides by chapter of the notes and shows each file size automatically. Each course in `teaching` is a collapsed panel; a course without materials shows its `materials_note`. Earlier teaching and supervision are in a collapsed panel at the end of the page. The generator can also show preliminary lecture notes with a disclaimer (a `notes` object under `course_materials`, with `title`, `url`, `pages`, `version`, `origin`, `disclaimer` and `errata`); none are published at the moment.
 
 ### Adding a YouTube recording
 
@@ -59,7 +59,7 @@ npm run preview
 
 The built site appears in `dist/`. Preview it at `http://127.0.0.1:4321`. `QUARTO_BIN` can point to a portable Quarto installation.
 
-Keep the academic pages offline until Eduardo explicitly asks to make the site public again. To restore publication, remove the temporary root `_config.yml`, copy the contents of `dist/` to the repository root (including `.nojekyll`), keep `source/` and `scripts/`, and commit and push to `main`. This replaces the temporary offline `index.html`, `404.html` and `robots.txt`. The GitHub Pages deployment then publishes the restored site. Nothing requires a paid hosting plan.
+To publish a change, run `npm run build`, copy the contents of `dist/` to the repository root (including `.nojekyll`, `assets/` and `es/`), keep `source/` and `scripts/`, and commit and push to `main`. GitHub Pages then publishes the site from the root of `main`. Nothing requires a paid hosting plan.
 
 ## Protected email links
 

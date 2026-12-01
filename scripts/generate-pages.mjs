@@ -29,7 +29,7 @@ const I={
     thesis:'Thesis',
     contactTitle:'Contact',
     contactText:'Email is the best way to reach me, whether it is about research, a possible PhD or a talk at a school.',
-    emailMe:'Email me',studentsQuestion:'Taking Classical Mechanics at ETSIAE?',studentsLink:'Class slides and notes →',phdLink:'PhD enquiries',invite:'Talks at schools',explore:'Research and publications',
+    emailMe:'Email me',studentsQuestion:'Taking Classical Mechanics at ETSIAE?',studentsLink:'Class slides →',phdLink:'PhD enquiries',invite:'Talks at schools',explore:'Research and publications',
     researchTitle:'Symmetry, holography<br>&amp; quantum fields.',
     researchLead:'I study the role of symmetry in quantum field theory, string theory and holography. My current work uses quantities from quantum information to measure symmetry breaking. Earlier projects range from particle phenomenology to supersymmetry breaking in string theory.',
     figureCaption:'A regular tiling of the hyperbolic disk by octagons. The disk is a constant-time slice of anti-de Sitter space, where holography is formulated.',
@@ -87,7 +87,7 @@ const I={
     thesis:'Tesis',
     contactTitle:'Contacto',
     contactText:'La mejor forma de contactar conmigo es por correo electrónico, ya sea para hablar de investigación, de un posible doctorado o de una charla en un centro educativo.',
-    emailMe:'Escríbeme',studentsQuestion:'¿Estudias Mecánica Clásica en la ETSIAE?',studentsLink:'Diapositivas de clase y apuntes →',phdLink:'Consultas de doctorado',invite:'Charlas en centros educativos',explore:'Investigación y publicaciones',
+    emailMe:'Escríbeme',studentsQuestion:'¿Estudias Mecánica Clásica en la ETSIAE?',studentsLink:'Diapositivas de clase →',phdLink:'Consultas de doctorado',invite:'Charlas en centros educativos',explore:'Investigación y publicaciones',
     researchTitle:'Simetría, holografía<br>y campos cuánticos.',
     researchLead:'Estudio el papel de las simetrías en la teoría cuántica de campos, la teoría de cuerdas y la holografía. En mi trabajo actual uso magnitudes de la información cuántica para medir la ruptura de simetrías. Mis proyectos anteriores van desde la fenomenología de partículas hasta la ruptura de supersimetría en teoría de cuerdas.',
     figureCaption:'Teselación regular del disco hiperbólico por octógonos. El disco es una sección a tiempo constante del espacio anti-de Sitter, donde se formula la holografía.',
@@ -225,7 +225,7 @@ const TT={
 };
 async function courseMaterials(lang){
  const cm=data.course_materials,es=lang==='es',T=TT[lang],pre=u=>es&&u.startsWith('assets/')?'../'+u:u,n=cm.notes;
- const notesSize=localSize(await fileSize(n.url),lang);
+ const notesSize=n?localSize(await fileSize(n.url),lang):'';
  // Slides follow the chapters of the notes; within a chapter, the order in which they were used in class.
  const latest=cm.slides.map(s=>s.date).sort().at(-1);
  const chapters=new Map();
@@ -236,8 +236,8 @@ async function courseMaterials(lang){
  const deck=d=>`<li class="deck"><span class="deck-kind kind-${h(d.kind)}">${h(T[d.kind])}</span><span class="deck-name"><a class="deck-title" href="${h(pre(d.url))}" target="_blank" rel="noopener">${h(d.title[lang])}</a>${d.date===latest?`<span class="latest-tag">${h(T.newest)}</span>`:''}</span><span class="deck-meta">${h(T.slidesCount(d.pages))} · ${h(d.size)}</span><a class="deck-download" href="${h(pre(d.url))}" download aria-label="${h(T.download)}: ${h(d.title[lang])} (PDF, ${h(d.size)})">${downloadIcon}<span>PDF</span></a></li>`;
  const chapterList=[...chapters].map(([num,decks])=>`<li class="chapter"><h4 class="chapter-head"><span class="chapter-number">${h(T.chapter)} ${h(num)}</span><span class="chapter-title">${h(L(cm.chapters?.[num],lang)??'')}</span></h4><ul class="deck-list">${decks.map(deck).join('')}</ul></li>`).join('');
  const slides=`<section class="slides-block" id="slides" aria-labelledby="slides-title"><div class="block-head"><h3 id="slides-title">${h(T.slidesTitle)}</h3><p>${h(cm.slides_intro[lang])}</p></div><ol class="chapter-list">${chapterList}</ol></section>`;
- const notes=`<section class="notes-block" id="notes" aria-labelledby="notes-title"><div class="block-head"><h3 id="notes-title">${h(T.notesTitle)}</h3></div><div class="notes-card"><div class="notes-main"><p class="preliminary-badge">${h(T.badge)}</p><h4>${h(n.title[lang])}</h4><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))}<br>${n.pages} ${h(T.pages)} · PDF · ${h(notesSize)}</p><div class="notes-actions"><a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.openNotes)}${arrow}</a><a class="text-link" href="${h(pre(n.url))}" download>${h(T.downloadNotes)} (${h(notesSize)})${downloadIcon}</a></div></div><div class="notes-side"><div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])}</p>${emailLink(T.emailLabel,T.emailSubject,'text-link')}</div></div><div class="notes-origin"><h5>${h(T.origin)}</h5><p>${h(n.origin[lang])}</p></div></div></div></section>`;
- return {count:cm.slides.length,body:`<nav class="panel-jump" aria-label="${h(T.courseSummary)}"><a href="#slides">${h(T.slidesTitle)}</a><a href="#notes">${h(T.notesTitle)}</a></nav>${slides}${notes}`};
+ const notes=!n?'':`<section class="notes-block" id="notes" aria-labelledby="notes-title"><div class="block-head"><h3 id="notes-title">${h(T.notesTitle)}</h3></div><div class="notes-card"><div class="notes-main"><p class="preliminary-badge">${h(T.badge)}</p><h4>${h(n.title[lang])}</h4><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))}<br>${n.pages} ${h(T.pages)} · PDF · ${h(notesSize)}</p><div class="notes-actions"><a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.openNotes)}${arrow}</a><a class="text-link" href="${h(pre(n.url))}" download>${h(T.downloadNotes)} (${h(notesSize)})${downloadIcon}</a></div></div><div class="notes-side"><div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])}</p>${emailLink(T.emailLabel,T.emailSubject,'text-link')}</div></div><div class="notes-origin"><h5>${h(T.origin)}</h5><p>${h(n.origin[lang])}</p></div></div></div></section>`;
+ return {count:cm.slides.length,hasNotes:!!n,body:(n?`<nav class="panel-jump" aria-label="${h(T.courseSummary)}"><a href="#slides">${h(T.slidesTitle)}</a><a href="#notes">${h(T.notesTitle)}</a></nav>`:'')+slides+notes};
 }
 async function teaching(lang){
  const t=I[lang],T=TT[lang],join=list=>new Intl.ListFormat(lang,{style:'long',type:'conjunction'}).format(list);
@@ -248,7 +248,7 @@ async function teaching(lang){
  const panel=c=>{
   const own=cm&&data.course_materials.course===c.id;
   const facts=c['facts_'+lang]??[];
-  const side=own?`${h(T.decks(cm.count))} · ${h(T.notesTitle.toLowerCase())}`:h(L(c.materials_note,lang)?(lang==='es'?'Próximamente':'Coming soon'):'');
+  const side=own?`${h(T.decks(cm.count))}${cm.hasNotes?' · '+h(T.notesTitle.toLowerCase()):''}`:h(L(c.materials_note,lang)?(lang==='es'?'Próximamente':'Coming soon'):'');
   const body=own?cm.body:`<p class="panel-note">${h(L(c.materials_note,lang)??'')}</p>`;
   return `<details class="course-panel" id="${h(courseId(c))}"><summary${facts.length?'':' class="no-facts"'}><span class="panel-term">${h(c['term_'+lang])} · ${h(c.year)}</span><span class="panel-title">${h(c['title_'+lang])}</span>${facts.length?`<span class="panel-facts">${facts.map(h).join(' · ')}</span>`:''}<span class="panel-side">${side}</span></summary><div class="panel-body">${body}</div></details>`;
  };
