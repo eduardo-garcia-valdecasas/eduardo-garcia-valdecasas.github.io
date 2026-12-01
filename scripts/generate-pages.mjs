@@ -45,10 +45,10 @@ const I={
     phdIntro:'If you are interested in doing a PhD on a topic related to my research, please email me.',
     phdDetail:'Tell me briefly about your background and the topics that interest you, and include a link to your CV.',
     phdButton:'Email me about a PhD',phdSubject:'Prospective PhD enquiry',
-    teachingTitle:'Teaching.',teachingEyebrow:'Teaching · 2026/27',outreachEyebrow:'Videos and school talks',talksEyebrow:'Research talks',
-    teachingLead:'I teach Classical Mechanics at the School of Aeronautical and Space Engineering (ETSIAE) of the Universidad Politécnica de Madrid. Here you will find the slides from each class and the lecture notes, in Spanish.',
+    teachingTitle:'Teaching.',teachingEyebrow:'Courses · 2026/27',outreachEyebrow:'Videos and school talks',talksEyebrow:'Research talks',
+    teachingLead:'This academic year I teach Classical Mechanics in the first semester and Physics II in the second, at the Universidad Politécnica de Madrid. Open a course to see its materials. The materials are in Spanish.',
     teachingCaption:'Phase-space orbits of a harmonic oscillator',
-    courses:'Current teaching',
+    courses:'Courses',
     materialTitle:'Course materials',
     previousTeaching:'Earlier teaching',
     previousTeachingItem:(c)=>`Teaching assistant (${c.hours} hours) in ${c.title_en}, ${c.level_en}, ${c.institution}, ${c.year}.`,
@@ -103,10 +103,10 @@ const I={
     phdIntro:'Si te interesa hacer un doctorado sobre un tema relacionado con mi investigación, escríbeme.',
     phdDetail:'Cuéntame brevemente tu formación y los temas que te interesan, e incluye un enlace a tu CV.',
     phdButton:'Escríbeme sobre un doctorado',phdSubject:'Consulta sobre doctorado',
-    teachingTitle:'Docencia.',teachingEyebrow:'Docencia · curso 2026/27',outreachEyebrow:'Vídeos y charlas en centros educativos',talksEyebrow:'Charlas de investigación',
-    teachingLead:'Imparto Mecánica Clásica en la Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio (ETSIAE) de la Universidad Politécnica de Madrid. Aquí tienes las diapositivas de cada clase y los apuntes de teoría.',
+    teachingTitle:'Docencia.',teachingEyebrow:'Asignaturas · curso 2026/27',outreachEyebrow:'Vídeos y charlas en centros educativos',talksEyebrow:'Charlas de investigación',
+    teachingLead:'Este curso imparto Mecánica Clásica en el primer cuatrimestre y Física II en el segundo, en la Universidad Politécnica de Madrid. Abre cada asignatura para ver sus materiales.',
     teachingCaption:'Órbitas de un oscilador armónico en el espacio de fases',
-    courses:'Docencia actual',
+    courses:'Asignaturas',
     materialTitle:'Materiales de la asignatura',
     previousTeaching:'Docencia anterior',
     previousTeachingItem:(c)=>`Docencia (${c.hours} horas) en ${c.title_es}, ${c.level_es}, ${c.institution}, curso ${c.year}.`,
@@ -211,57 +211,50 @@ function materials(lang){
 const fileSize=async url=>{const bytes=(await fs.stat(path.join(root,'source',url))).size;const mb=bytes/1048576;return mb>=1?mb.toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' KB';};
 const localSize=(size,lang)=>lang==='es'?size.replace('.',','):size;
 const downloadIcon='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>';
-const teachingIcons={
- slides:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="1"/><path d="M20 28v5M14 33h12"/><ellipse cx="20" cy="18" rx="7" ry="4.5"/><circle cx="20" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
- notes:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10c-4-2.5-9-3-14-2v23c5-1 10-.5 14 2 4-2.5 9-3 14-2V8c-5-1-10-.5-14 2zM20 10v23"/></svg>'
-};
 const TT={
- en:{slidesTitle:'Class slides',notesTitle:'Lecture notes',theory:'Theory',problems:'Problems',topic:'Topic',decks:n=>n===1?'1 set of slides':`${n} sets of slides`,
-  slidesCount:n=>`${n} slides`,lastClass:'Latest',download:'Download',badge:'Preliminary · under construction',pages:'pages',version:'Version of',
+ en:{slidesTitle:'Slides',notesTitle:'Lecture notes',theory:'Theory',problems:'Problems',chapter:'Chapter',decks:n=>n===1?'1 set of slides':`${n} sets of slides`,
+  slidesCount:n=>`${n} slides`,newest:'Latest',download:'Download',badge:'Preliminary · under construction',pages:'pages',version:'Version of',
   openNotes:'Open the notes',downloadNotes:'Download',origin:'About these notes',emailLabel:'Email me',emailSubject:'Error in the Classical Mechanics notes',
-  previous:'Earlier teaching and supervision',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Courses',
-  quickNotes:'Preliminary version · 486 pages'},
- es:{slidesTitle:'Diapositivas de clase',notesTitle:'Apuntes de teoría',theory:'Teoría',problems:'Problemas',topic:'Tema',decks:n=>n===1?'1 presentación':`${n} presentaciones`,
-  slidesCount:n=>`${n} diapositivas`,lastClass:'Más reciente',download:'Descargar',badge:'Preliminar · en construcción',pages:'páginas',version:'Versión del',
+  courseSummary:'Slides and lecture notes',
+  previous:'Earlier teaching and supervision',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Courses'},
+ es:{slidesTitle:'Diapositivas',notesTitle:'Apuntes de teoría',theory:'Teoría',problems:'Problemas',chapter:'Capítulo',decks:n=>n===1?'1 presentación':`${n} presentaciones`,
+  slidesCount:n=>`${n} diapositivas`,newest:'Más reciente',download:'Descargar',badge:'Preliminar · en construcción',pages:'páginas',version:'Versión del',
   openNotes:'Abrir los apuntes',downloadNotes:'Descargar',origin:'Sobre estos apuntes',emailLabel:'Escríbeme',emailSubject:'Errata en los apuntes de Mecánica Clásica',
-  previous:'Docencia anterior y trabajos dirigidos',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Asignaturas',
-  quickNotes:'Versión preliminar · 486 páginas'}
+  courseSummary:'Diapositivas y apuntes',
+  previous:'Docencia anterior y trabajos dirigidos',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Asignaturas'}
 };
 async function courseMaterials(lang){
- const cm=data.course_materials;if(!cm)return '';
- const es=lang==='es',T=TT[lang],pre=u=>es&&u.startsWith('assets/')?'../'+u:u,n=cm.notes;
- const shortDate=iso=>dateFormat(lang,{day:'numeric',month:'short'}).format(new Date(iso)).replace('.','');
- const weekday=iso=>dateFormat(lang,{weekday:'long'}).format(new Date(iso));
+ const cm=data.course_materials,es=lang==='es',T=TT[lang],pre=u=>es&&u.startsWith('assets/')?'../'+u:u,n=cm.notes;
  const notesSize=localSize(await fileSize(n.url),lang);
- // Group the decks by topic (newest topic first), then by class date (newest first).
- const topics=[];
- for(const sl of [...cm.slides].sort((a,b)=>b.date.localeCompare(a.date))){
-  let tp=topics.find(x=>x.id===sl.topic);if(!tp)topics.push(tp={id:sl.topic,days:[]});
-  let day=tp.days.find(d=>d.date===sl.date);if(!day)tp.days.push(day={date:sl.date,decks:[]});
-  day.decks.push({...sl,size:localSize(await fileSize(sl.url),lang)});
- }
- topics.sort((a,b)=>Number(b.id)-Number(a.id));
+ // Slides follow the chapters of the notes; within a chapter, the order in which they were used in class.
  const latest=cm.slides.map(s=>s.date).sort().at(-1);
- const deck=d=>`<li class="deck"><span class="deck-kind kind-${h(d.kind)}">${h(T[d.kind])}</span><a class="deck-title" href="${h(pre(d.url))}" target="_blank" rel="noopener">${h(d.title[lang])}</a><span class="deck-meta">${h(T.slidesCount(d.pages))} · ${h(d.size)}</span><a class="deck-download" href="${h(pre(d.url))}" download aria-label="${h(T.download)}: ${h(d.title[lang])} (PDF, ${h(d.size)})">${downloadIcon}<span>PDF</span></a></li>`;
- const topicBlocks=topics.map(tp=>{
-  const count=tp.days.reduce((s,d)=>s+d.decks.length,0);
-  return `<section class="slide-topic" aria-labelledby="topic-${h(tp.id)}"><header class="topic-head"><h3 id="topic-${h(tp.id)}"><span class="topic-number">${h(T.topic)} ${h(tp.id)}</span>${h(L(cm.topics?.[tp.id],lang)??'')}</h3><span class="topic-count">${h(T.decks(count))}</span></header><ol class="class-list">${tp.days.map(day=>`<li class="class-day${day.date===latest?' is-latest':''}"><div class="class-date"><time datetime="${h(day.date)}">${h(shortDate(day.date))}</time><span>${h(weekday(day.date))}</span>${day.date===latest?`<span class="latest-tag">${h(T.lastClass)}</span>`:''}</div><ul class="deck-list">${day.decks.map(deck).join('')}</ul></li>`).join('')}</ol></section>`;
- }).join('');
- const quick=`<nav class="quick-access" aria-label="${h(I[lang].materialTitle)}"><a class="quick-card" href="#slides"><span class="quick-icon">${teachingIcons.slides}</span><span class="quick-text"><strong>${h(T.slidesTitle)}</strong><span>${h(T.decks(cm.slides.length))} · ${h(T.lastClass.toLowerCase())}: ${h(shortDate(latest))}</span></span><span class="quick-arrow" aria-hidden="true">↓</span></a><a class="quick-card" href="#notes"><span class="quick-icon">${teachingIcons.notes}</span><span class="quick-text"><strong>${h(T.notesTitle)}</strong><span>${h(T.quickNotes)}</span></span><span class="quick-arrow" aria-hidden="true">↓</span></a></nav>`;
- const slides=`<section class="slides-section" id="slides" aria-labelledby="slides-title"><div class="block-head"><h2 id="slides-title">${h(T.slidesTitle)}</h2><p>${h(cm.slides_intro[lang])}</p></div>${topicBlocks}</section>`;
- const notes=`<section class="notes-section" id="notes" aria-labelledby="notes-title"><div class="block-head"><h2 id="notes-title">${h(T.notesTitle)}</h2></div><div class="notes-card"><div class="notes-main"><p class="preliminary-badge">${h(T.badge)}</p><h3>${h(n.title[lang])}</h3><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))}<br>${n.pages} ${h(T.pages)} · PDF · ${h(notesSize)}</p><div class="notes-actions"><a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.openNotes)}${arrow}</a><a class="text-link" href="${h(pre(n.url))}" download>${h(T.downloadNotes)} (${h(notesSize)})${downloadIcon}</a></div></div><div class="notes-side"><div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])}</p>${emailLink(T.emailLabel,T.emailSubject,'text-link')}</div></div><div class="notes-origin"><h4>${h(T.origin)}</h4><p>${h(n.origin[lang])}</p></div></div></div></section>`;
- return {quick,body:slides+notes};
+ const chapters=new Map();
+ for(const sl of [...cm.slides].sort((a,b)=>Number(a.chapter)-Number(b.chapter)||a.date.localeCompare(b.date)||(a.kind==='theory'?-1:1))){
+  if(!chapters.has(sl.chapter))chapters.set(sl.chapter,[]);
+  chapters.get(sl.chapter).push({...sl,size:localSize(await fileSize(sl.url),lang)});
+ }
+ const deck=d=>`<li class="deck"><span class="deck-kind kind-${h(d.kind)}">${h(T[d.kind])}</span><span class="deck-name"><a class="deck-title" href="${h(pre(d.url))}" target="_blank" rel="noopener">${h(d.title[lang])}</a>${d.date===latest?`<span class="latest-tag">${h(T.newest)}</span>`:''}</span><span class="deck-meta">${h(T.slidesCount(d.pages))} · ${h(d.size)}</span><a class="deck-download" href="${h(pre(d.url))}" download aria-label="${h(T.download)}: ${h(d.title[lang])} (PDF, ${h(d.size)})">${downloadIcon}<span>PDF</span></a></li>`;
+ const chapterList=[...chapters].map(([num,decks])=>`<li class="chapter"><h4 class="chapter-head"><span class="chapter-number">${h(T.chapter)} ${h(num)}</span><span class="chapter-title">${h(L(cm.chapters?.[num],lang)??'')}</span></h4><ul class="deck-list">${decks.map(deck).join('')}</ul></li>`).join('');
+ const slides=`<section class="slides-block" id="slides" aria-labelledby="slides-title"><div class="block-head"><h3 id="slides-title">${h(T.slidesTitle)}</h3><p>${h(cm.slides_intro[lang])}</p></div><ol class="chapter-list">${chapterList}</ol></section>`;
+ const notes=`<section class="notes-block" id="notes" aria-labelledby="notes-title"><div class="block-head"><h3 id="notes-title">${h(T.notesTitle)}</h3></div><div class="notes-card"><div class="notes-main"><p class="preliminary-badge">${h(T.badge)}</p><h4>${h(n.title[lang])}</h4><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))}<br>${n.pages} ${h(T.pages)} · PDF · ${h(notesSize)}</p><div class="notes-actions"><a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.openNotes)}${arrow}</a><a class="text-link" href="${h(pre(n.url))}" download>${h(T.downloadNotes)} (${h(notesSize)})${downloadIcon}</a></div></div><div class="notes-side"><div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])}</p>${emailLink(T.emailLabel,T.emailSubject,'text-link')}</div></div><div class="notes-origin"><h5>${h(T.origin)}</h5><p>${h(n.origin[lang])}</p></div></div></div></section>`;
+ return {count:cm.slides.length,body:`<nav class="panel-jump" aria-label="${h(T.courseSummary)}"><a href="#slides">${h(T.slidesTitle)}</a><a href="#notes">${h(T.notesTitle)}</a></nav>${slides}${notes}`};
 }
 async function teaching(lang){
  const t=I[lang],T=TT[lang],join=list=>new Intl.ListFormat(lang,{style:'long',type:'conjunction'}).format(list);
- const course=data.teaching[0];
  const cm=data.course_materials?await courseMaterials(lang):null;
  const previous=data.previous_teaching.map(c=>`<li>${h(t.previousTeachingItem(c))}</li>`).join('');
  const rows=data.supervision.map(s=>`<tr><td>${h(s.student)}</td><td>${h(s.thesis)}</td><td>${h(s.period)}</td><td>${h(join(s.co_supervisors))}</td></tr>`).join('');
- const facts=lang==='es'?[course.school+' · UPM','2.º curso del Grado en Ingeniería Aeroespacial','6 ECTS']:[course.school+' · UPM','Second year, BSc in Aerospace Engineering','6 ECTS'];
- const hero=`<section class="page-hero with-figure teaching-hero"><div><p class="eyebrow">${h(t.teachingEyebrow)}</p><h1>${h(course['title_'+lang])}.</h1><p class="lede">${h(t.teachingLead)}</p><ul class="course-facts">${facts.map(f=>`<li>${h(f)}</li>`).join('')}</ul></div><figure class="scientific-figure">${dynamics(lang)}<figcaption class="figure-caption">${h(t.teachingCaption)}</figcaption></figure></section>`;
- const earlier=`<details class="earlier-teaching"><summary><span class="earlier-title">${h(T.previous)}</span><span class="earlier-note">${h(T.previousNote)}</span></summary><div class="earlier-body"><h3>${h(T.previousCourses)}</h3><ul class="plain-list">${previous}</ul><h3>${h(t.supervision)}</h3><p class="earlier-intro">${h(t.supervisionIntro)}</p><div class="table-scroll"><table class="supervision-table"><thead><tr><th scope="col">${h(t.student)}</th><th scope="col">${h(t.project)}</th><th scope="col">${h(t.period)}</th><th scope="col">${h(t.with)}</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`;
- return `<div class="container">${hero}${cm?cm.quick+cm.body:''}${data.materials?.length||!cm?materials(lang):''}${earlier}</div>`;
+ const courseId=c=>({'classical-mechanics':lang==='es'?'mecanica-clasica':'classical-mechanics','physics-ii':lang==='es'?'fisica-ii':'physics-ii'})[c.id]??c.id;
+ const panel=c=>{
+  const own=cm&&data.course_materials.course===c.id;
+  const facts=c['facts_'+lang]??[];
+  const side=own?`${h(T.decks(cm.count))} · ${h(T.notesTitle.toLowerCase())}`:h(L(c.materials_note,lang)?(lang==='es'?'Próximamente':'Coming soon'):'');
+  const body=own?cm.body:`<p class="panel-note">${h(L(c.materials_note,lang)??'')}</p>`;
+  return `<details class="course-panel" id="${h(courseId(c))}"><summary${facts.length?'':' class="no-facts"'}><span class="panel-term">${h(c['term_'+lang])} · ${h(c.year)}</span><span class="panel-title">${h(c['title_'+lang])}</span>${facts.length?`<span class="panel-facts">${facts.map(h).join(' · ')}</span>`:''}<span class="panel-side">${side}</span></summary><div class="panel-body">${body}</div></details>`;
+ };
+ const hero=`<section class="page-hero with-figure teaching-hero"><div><p class="eyebrow">${h(t.teachingEyebrow)}</p><h1>${t.teachingTitle}</h1><p class="lede">${h(t.teachingLead)}</p></div><figure class="scientific-figure">${dynamics(lang)}<figcaption class="figure-caption">${h(t.teachingCaption)}</figcaption></figure></section>`;
+ const earlier=`<details class="course-panel earlier-teaching"><summary><span class="panel-term">${h(T.previousNote)}</span><span class="panel-title">${h(T.previous)}</span></summary><div class="panel-body earlier-body"><h4>${h(T.previousCourses)}</h4><ul class="plain-list">${previous}</ul><h4>${h(t.supervision)}</h4><p class="earlier-intro">${h(t.supervisionIntro)}</p><div class="table-scroll"><table class="supervision-table"><thead><tr><th scope="col">${h(t.student)}</th><th scope="col">${h(t.project)}</th><th scope="col">${h(t.period)}</th><th scope="col">${h(t.with)}</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`;
+ return `<div class="container">${hero}<section class="course-panels" aria-label="${h(t.courses)}">${data.teaching.map(panel).join('')}</section>${data.materials?.length?materials(lang):''}${earlier}</div>`;
 }
 function video(v,lang,isOutreach=false){
  const t=I[lang],id=v.id,title=v.display_title??v.title;

@@ -861,7 +861,34 @@
       "school": "ETSIAE",
       "year": "2026/27",
       "detail_en": "Lecturer. Second-year course (6 ECTS) in the Bachelor’s degree in Aerospace Engineering.",
-      "detail_es": "Profesor. Asignatura de segundo curso (6 ECTS) del Grado en Ingeniería Aeroespacial."
+      "detail_es": "Profesor. Asignatura de segundo curso (6 ECTS) del Grado en Ingeniería Aeroespacial.",
+      "term_en": "First semester",
+      "term_es": "Primer cuatrimestre",
+      "facts_en": [
+        "ETSIAE · UPM",
+        "Second year, BSc in Aerospace Engineering",
+        "6 ECTS"
+      ],
+      "facts_es": [
+        "ETSIAE · UPM",
+        "2.º curso del Grado en Ingeniería Aeroespacial",
+        "6 ECTS"
+      ]
+    },
+    {
+      "id": "physics-ii",
+      "title_en": "Physics II",
+      "title_es": "Física II",
+      "institution": "Universidad Politécnica de Madrid",
+      "year": "2026/27",
+      "term_en": "Second semester",
+      "term_es": "Segundo cuatrimestre",
+      "facts_en": [],
+      "facts_es": [],
+      "materials_note": {
+        "en": "The materials for this course will appear here during the second semester.",
+        "es": "Los materiales de esta asignatura aparecerán aquí durante el segundo cuatrimestre."
+      }
     }
   ],
   "supervision": [
@@ -1543,14 +1570,26 @@
   "materials": [],
   "course_materials": {
     "course": "classical-mechanics",
-    "topics": {
+    "chapters": {
       "5": {
         "en": "Statics",
         "es": "Estática"
       },
       "6": {
-        "en": "Particle dynamics",
-        "es": "Dinámica de la partícula"
+        "en": "Rectilinear motion",
+        "es": "Movimiento rectilíneo"
+      },
+      "7": {
+        "en": "Motion of a free particle",
+        "es": "Movimiento del punto libre"
+      },
+      "8": {
+        "en": "Motion of a particle subject to constraints",
+        "es": "Movimiento del punto sometido a ligaduras"
+      },
+      "9": {
+        "en": "Relative dynamics",
+        "es": "Dinámica relativa"
       }
     },
     "notes": {
@@ -1575,13 +1614,13 @@
       }
     },
     "slides_intro": {
-      "en": "I teach on the blackboard and use slides to show the figures. Each class has the latest version of its slides: click a title to open it, or the PDF icon to download it.",
-      "es": "Doy las clases en la pizarra y uso diapositivas para mostrar las figuras. De cada clase está la última versión: pulsa el título para abrirla o el icono PDF para descargarla."
+      "en": "Slides that accompany the blackboard lectures.",
+      "es": "Diapositivas que acompañan a las clases de pizarra."
     },
     "slides": [
       {
         "date": "2026-12-02",
-        "topic": "6",
+        "chapter": "9",
         "title": {
           "en": "Relative dynamics",
           "es": "Dinámica relativa"
@@ -1592,7 +1631,7 @@
       },
       {
         "date": "2026-12-02",
-        "topic": "6",
+        "chapter": "8",
         "title": {
           "en": "Particle subject to constraints",
           "es": "Punto sometido a ligaduras"
@@ -1603,7 +1642,7 @@
       },
       {
         "date": "2026-11-30",
-        "topic": "6",
+        "chapter": "8",
         "title": {
           "en": "Particle subject to constraints",
           "es": "Punto sometido a ligaduras"
@@ -1614,7 +1653,7 @@
       },
       {
         "date": "2026-11-25",
-        "topic": "6",
+        "chapter": "7",
         "title": {
           "en": "Orbital dynamics",
           "es": "Dinámica orbital"
@@ -1625,7 +1664,7 @@
       },
       {
         "date": "2026-11-23",
-        "topic": "6",
+        "chapter": "7",
         "title": {
           "en": "The Kepler problem",
           "es": "Problema de Kepler"
@@ -1636,7 +1675,7 @@
       },
       {
         "date": "2026-11-18",
-        "topic": "6",
+        "chapter": "7",
         "title": {
           "en": "Free particle",
           "es": "Punto libre"
@@ -1647,7 +1686,7 @@
       },
       {
         "date": "2026-11-18",
-        "topic": "6",
+        "chapter": "7",
         "title": {
           "en": "Free particle and central forces",
           "es": "Punto libre y movimientos centrales"
@@ -1658,7 +1697,7 @@
       },
       {
         "date": "2026-11-16",
-        "topic": "6",
+        "chapter": "6",
         "title": {
           "en": "Rectilinear motion",
           "es": "Movimiento rectilíneo"
@@ -1669,7 +1708,7 @@
       },
       {
         "date": "2026-11-11",
-        "topic": "5",
+        "chapter": "5",
         "title": {
           "en": "Statics of systems of rigid bodies",
           "es": "Estática de sistemas de sólidos"
