@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejemplo 9.3.5 · Órbitas del mismo periodo — Mecánica Clásica</title>
+<style>
+/* =====================================================================================
+   PLANTILLA COMÚN — Simulaciones del movimiento relativo al triedro orbital (apuntes §9.3)
+   ETSIAE · Mecánica Clásica · Grupo T5.  Página autónoma: sin internet, sin librerías.
+   Colores: los del convenio de las diapositivas y de las figuras de la nota S8.
+   ===================================================================================== */
+:root{
+  --azul: rgb(30,80,180);      /* cuerpos, órbitas, caso 1 */
+  --azul-osc: rgb(21,56,126);  /* puntos materiales (nave) */
+  --violeta: rgb(125,60,170);  /* caso 2 */
+  --rojo: rgb(196,30,30);      /* fuerzas de inercia */
+  --verde: rgb(0,135,60);      /* fuerzas dadas (gravedad) */
+  --naranja: rgb(215,115,0);   /* cinemática, ejes de S2 */
+  --gris: rgb(95,95,95);       /* S1, auxiliares, notas */
+  --upm: rgb(0,51,102);        /* azul institucional */
+  --tierra: rgb(221,229,244);  /* relleno de la Tierra (azul aclarado) */
+  --fondo-barra: #f3f5f9;
+  --base: clamp(14px, 1.05vw, 26px);
+}
+*{ box-sizing: border-box; }
+html,body{ margin:0; height:100%; background:#fff; color:#161616;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: var(--base); }
+body{ display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+/* ---------- cabecera ---------- */
+header{ display:flex; align-items:baseline; gap:1.2em; padding:.45em 1.1em .35em;
+  border-bottom: 2px solid var(--upm); }
+header .titulo{ color:var(--upm); font-weight:700; font-size:1.55em; white-space:nowrap; }
+header .titulo .num{ font-weight:400; color:var(--gris); margin-right:.45em; }
+header .curso{ margin-left:auto; color:var(--gris); font-size:.85em; white-space:nowrap; }
+header nav a{ color:var(--upm); text-decoration:none; font-size:.9em; margin-left:.9em; white-space:nowrap; }
+header nav a:hover{ text-decoration:underline; }
+
+/* ---------- paneles ---------- */
+main{ flex:1 1 auto; display:grid; grid-template-columns: 1fr 1fr; gap:.6em; padding:.5em .8em .2em; min-height:0; }
+.panel{ position:relative; display:flex; flex-direction:column; min-height:0; min-width:0; border:1px solid #d8dde6; border-radius:6px; }
+.panel h2{ margin:0; padding:.3em .6em .2em; font-size:1.05em; font-weight:600; color:var(--upm);
+  display:flex; align-items:center; gap:.6em; white-space:nowrap; min-width:0; }
+.panel h2 small{ font-weight:400; color:var(--gris); font-size:.85em; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.panel h2 .nota{ margin-left:auto; font-weight:400; font-size:.8em; color:var(--naranja); white-space:nowrap; }
+.panel h2 .nota + .der{ margin-left:.6em; }
+.panel h2 .der{ margin-left:auto; display:flex; gap:.3em; }
+.panel canvas{ flex:1 1 auto; width:100%; min-height:0; display:block; }
+
+/* ---------- franja de explicación ---------- */
+#info{ display:grid; grid-template-columns: .85fr 1.2fr 1.55fr; gap:1.2em; padding:.35em 1.1em .4em;
+  border-top:1px solid #d8dde6; font-size:.95em; line-height:1.35; }
+#info.oculto{ display:none; }
+#info h3{ margin:0 0 .15em; font-size:.85em; text-transform:uppercase; letter-spacing:.04em; color:var(--gris); font-weight:600; }
+#info p{ margin:.1em 0; }
+#info ul{ margin:.1em 0; padding-left:1.1em; }
+#info li{ margin:.05em 0; }
+math{ font-size:1.08em; }
+.c1{ color:var(--azul); } .c2{ color:var(--violeta); } .cr{ color:var(--rojo); } .cv{ color:var(--verde); } .cn{ color:var(--naranja); }
+
+/* ---------- barra de controles ---------- */
+footer{ display:flex; flex-wrap:wrap; align-items:center; gap:.45em .9em; padding:.4em 1.1em .5em;
+  background:var(--fondo-barra); border-top:1px solid #d8dde6; }
+button{ font:inherit; font-size:.92em; padding:.28em .7em; border:1px solid #b9c2d0; border-radius:5px;
+  background:#fff; color:#1c2a3a; cursor:pointer; white-space:nowrap; }
+button:hover{ border-color:var(--upm); }
+button.on{ background:var(--upm); color:#fff; border-color:var(--upm); }
+button.principal{ width:8.4em; font-weight:600; text-align:left; }
+.grupo{ display:flex; align-items:center; gap:.3em; }
+.grupo > span.et{ color:var(--gris); font-size:.88em; margin-right:.15em; }
+.muestra{ display:inline-block; width:.8em; height:.8em; border-radius:50%; margin-right:.35em; vertical-align:-.05em; }
+#reloj{ margin-left:auto; font-variant-numeric: tabular-nums; font-size:1.15em; color:var(--upm); font-weight:600; white-space:nowrap; }
+#reloj small{ color:var(--gris); font-weight:400; font-size:.8em; margin-left:.4em; }
+input[type=range]{ width:9em; accent-color: var(--upm); }
+.valor{ font-variant-numeric: tabular-nums; min-width:5.2em; display:inline-block; }
+.ayuda{ color:var(--gris); font-size:.78em; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titulo"><span class="num">Ejemplo 9.3.5</span>Órbitas del mismo periodo</div>
+  <nav>
+    <a href="ej934_disparo_tangencial.html">← 9.3.4</a>
+    <a href="index.html">Índice</a>
+  </nav>
+  <div class="curso">ETSIAE · Mecánica Clásica · Dinámica relativa (apuntes §9.3)</div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Vista desde la nave <small>triedro orbital S<sub>2</sub> · <i>z</i> hacia fuera</small>
+      <span class="nota" id="notaEscala">misma escala en x e y</span></h2>
+    <canvas id="cRel"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Vista desde fuera <small>ejes inerciales S<sub>1</sub></small>
+      <span class="der"><button id="bAmp" class="on" title="Desviaciones ampliadas">Ampliada</button><button id="bReal" title="Escala real">Escala real</button></span></h2>
+    <canvas id="cAbs"></canvas>
+  </section>
+</main>
+
+<!-- ===================== EXPLICACIÓN ===================== -->
+<section id="info">
+  <div>
+    <h3>Condiciones iniciales</h3>
+    <p>Lanzado desde la nave en vertical (radial):</p>
+    <p><math><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>=</mo>
+      <msub><mover><mi>y</mi><mo>˙</mo></mover><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=".7em"/>
+      <msub><mover><mi>x</mi><mo>˙</mo></mover><mn>0</mn></msub><mo>=</mo><mo>±</mo><mn id="vx0">1</mn><mtext id="ux0">&#8239;m/s</mtext></math></p>
+  </div>
+  <div>
+    <h3>Clohessy-Wiltshire</h3>
+    <p><math><mi>x</mi><mo>=</mo><mo lspace="0" rspace="0">(</mo><msub><mover><mi>x</mi><mo>˙</mo></mover><mn>0</mn></msub><mo lspace="0" rspace="0">/</mo><mi>ω</mi><mo lspace="0" rspace="0">)</mo><mi>sin</mi><mo>&#x2061;</mo><mi>ω</mi><mi>t</mi><mo>,</mo><mspace width="1em"/>
+       <mi>y</mi><mo>=</mo><mo lspace="0" rspace="0">(</mo><mn>2</mn><msub><mover><mi>x</mi><mo>˙</mo></mover><mn>0</mn></msub><mo lspace="0" rspace="0">/</mo><mi>ω</mi><mo lspace="0" rspace="0">)</mo><mo>(</mo><mi>cos</mi><mo>&#x2061;</mo><mi>ω</mi><mi>t</mi><mo>−</mo><mn>1</mn><mo>)</mo></math></p>
+    <p>Elipse cerrada, semiejes <span id="nSemiX">884 m</span> (en <i>x</i>) y <span id="nSemiY">1,77 km</span> (en <i>y</i>). Exacta: en <i>t</i>&nbsp;=&nbsp;<i>T</i>, a&nbsp;<span id="nErrT">1,1 m</span> de&nbsp;<i>O</i>.</p>
+  </div>
+  <div>
+    <h3>Qué se ve</h3>
+    <ul>
+      <li>Misma energía (a 1.<sup>er</sup> orden) → mismo semieje → mismo periodo: se reencuentran cada vuelta.</li>
+      <li>Base de la cita espacial: con C-W se calcula el impulso para llegar a la nave en un tiempo dado.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <button id="bPlay" class="principal" title="Espacio">▶ Reproducir</button>
+  <button id="bReset" title="R">⟲ Reiniciar</button>
+  <div class="grupo"><span class="et">Una vuelta en</span>
+    <button data-vel="6">6 s</button><button data-vel="12" class="on">12 s</button><button data-vel="24">24 s</button><button data-vel="48">48 s</button>
+  </div>
+  <div class="grupo" id="grupoCasos"><!-- se rellena con EJ.casos --></div>
+  <div class="grupo"><span class="et">Mostrar</span>
+    <button id="bVel" title="V">Velocidad</button>
+    <button id="bFue" title="G">Fuerzas</button>
+    <button id="bTray" title="T">Trayectoria completa</button>
+    <button id="bCW" title="C">C-W (lineal)</button>
+  </div>
+  <div class="grupo" id="grupoParam"><span class="et" id="etParam">|ẋ₀|</span>
+    <input type="range" id="rParam" min="0" max="1000" step="1"><span class="valor" id="vParam"></span>
+  </div>
+  <button id="bInfo" class="on" title="E">Explicación</button>
+  <button id="bFull" title="F">⛶</button>
+  <div id="reloj">t = 0,00 T<small>0,0 min</small></div>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================================
+   1. DATOS DEL EJEMPLO 9.3.5 — Órbitas del mismo periodo
+      Lanzamiento desde la nave en dirección radial: x0 = y0 = z0 = 0, ẏ0 = ż0 = 0, ẋ0 = ±p.
+      C-W: x = (ẋ0/ω) sin ωt, y = (2ẋ0/ω)(cos ωt − 1): elipse cerrada que vuelve a O en t = T.
+   ===================================================================================== */
+const COL = {
+  azul:'rgb(30,80,180)', azulOsc:'rgb(21,56,126)', violeta:'rgb(125,60,170)', rojo:'rgb(196,30,30)',
+  verde:'rgb(0,135,60)', naranja:'rgb(215,115,0)', gris:'rgb(95,95,95)', upm:'rgb(0,51,102)',
+  tierra:'rgb(221,229,244)', rejilla:'rgb(232,235,241)'
+};
+const EJ = {
+  vueltas: 2,                       // duración de la simulación, en periodos orbitales
+  // Parámetro principal: |ẋ0| en m/s (escala logarítmica, de 1 cm/s a 500 m/s)
+  param: { etiqueta:'|ẋ₀|', unidad:'m/s', valor:1, min:0.01, max:500 },
+  // Casos: condiciones iniciales [x0, y0, z0, vx0, vy0, vz0] (m, m/s) en función del parámetro p
+  casos: [
+    { id:'arriba', etiqueta:'ẋ₀ > 0', color:COL.azul,    ci: p => [0,0,0,  p,0,0] },
+    { id:'abajo',  etiqueta:'ẋ₀ < 0', color:COL.violeta, ci: p => [0,0,0, -p,0,0] },
+  ],
+  // Se llama cada vez que cambia el parámetro: actualizar los números de #info
+  alCambiarParam(p){
+    const [num, uni] = fmtVel(p);
+    document.getElementById('vx0').textContent = num;
+    document.getElementById('ux0').textContent = ' ' + uni;
+    document.getElementById('nSemiX').textContent = fmt3(p/W);
+    document.getElementById('nSemiY').textContent = fmt3(2*p/W);
+    // distancia a O de la solución exacta al cabo de una vuelta (efecto de segundo orden)
+    const d = datos[0].ex, i = NPV;
+    document.getElementById('nErrT').textContent = fmtPeq(Math.hypot(d[6*i], d[6*i+1], d[6*i+2]));
+  },
+};
+
+/* =====================================================================================
+   2. FÍSICA — Estación Espacial: órbita circular de radio R
+   ===================================================================================== */
+const MU = 398600.4418e9;           // m^3/s^2
+const R  = 6778e3;                  // m  (≈ 400 km de altura)
+const W  = Math.sqrt(MU/(R*R*R));   // rad/s  (1,13·10^-3)
+const T  = 2*Math.PI/W;             // s      (92,6 min)
+
+/* Ecuaciones EXACTAS del movimiento relativo al triedro orbital (sin linealizar):
+   r'' = -mu (R+x, y, z)/|EM|^3 + w^2 (R+x, y, 0) + 2w (y', -x', 0)               */
+function deriv(s){
+  const X = R + s[0], Y = s[1], Z = s[2];
+  const r2 = X*X + Y*Y + Z*Z, r = Math.sqrt(r2);
+  // mu/r^3 - w^2, calculado sin restar números casi iguales:
+  //   mu/r^3 - mu/R^3 = mu (R^3 - r^3)/(r^3 R^3),  R^3 - r^3 = (R - r)(R^2 + R r + r^2)
+  //   R - r = (R^2 - r^2)/(R + r) = -(2 R x + x^2 + y^2 + z^2)/(R + r)
+  const dRr = -(2*R*s[0] + s[0]*s[0] + Y*Y + Z*Z)/(R + r);
+  const k = MU*dRr*(R*R + R*r + r2)/(r2*r*R*R*R);           // = mu/r^3 - w^2
+  // x: -mu X/r^3 + w^2 X = -k X (exacto: la atracción grande sobre la nave se cancela con w^2 R)
+  return [ s[3], s[4], s[5],
+           -k*X + 2*W*s[4],
+           -k*Y - 2*W*s[3],
+           -(k + W*W)*Z ];
+}
+
+function rk4(s, h){
+  const k1 = deriv(s);
+  const s2 = s.map((v,i)=>v + .5*h*k1[i]); const k2 = deriv(s2);
+  const s3 = s.map((v,i)=>v + .5*h*k2[i]); const k3 = deriv(s3);
+  const s4 = s.map((v,i)=>v + h*k3[i]);    const k4 = deriv(s4);
+  return s.map((v,i)=>v + h/6*(k1[i] + 2*k2[i] + 2*k3[i] + k4[i]));
+}
+/* Solución de Clohessy-Wiltshire (lineal) */
+function cw(ci, t){
+  const [x0,y0,z0,u0,v0,w0] = ci, c = Math.cos(W*t), s = Math.sin(W*t);
+  const A = 3*x0 + 2*v0/W;
+  return [ 4*x0 + 2*v0/W - A*c + u0/W*s,
+           y0 - 2*u0/W + 2*u0/W*c + 2*A*s - 3*(v0 + 2*W*x0)*t,
+           z0*c + w0/W*s,
+           A*W*s + u0*c,
+           -2*u0*s + 2*A*W*c - 3*(v0 + 2*W*x0),
+           -z0*W*s + w0*c ];
+}
+
+const NPV = 1800;                   // muestras por vuelta
+let datos = [];                     // por caso: {ex: Float64Array[6*N], lin: Float64Array[6*N]}
+let NMUES = 0;
+function calcula(){
+  NMUES = Math.round(NPV*EJ.vueltas) + 1;
+  const h = T/NPV, sub = 4;
+  datos = EJ.casos.map(c => {
+    const ci = c.ci(EJ.param.valor);
+    const ex = new Float64Array(6*NMUES), lin = new Float64Array(6*NMUES);
+    let s = ci.slice();
+    for(let i=0;i<NMUES;i++){
+      for(let j=0;j<6;j++) ex[6*i+j] = s[j];
+      const l = cw(ci, i*h); for(let j=0;j<6;j++) lin[6*i+j] = l[j];
+      for(let j=0;j<sub;j++) s = rk4(s, h/sub);
+    }
+    return {ex, lin, ci};
+  });
+}
+/* Estado interpolado en el tiempo t */
+function estado(arr, t){
+  const f = Math.min(Math.max(t/T*NPV, 0), NMUES-1), i = Math.min(Math.floor(f), NMUES-2), a = f - i;
+  const o = []; for(let j=0;j<6;j++) o.push(arr[6*i+j]*(1-a) + arr[6*(i+1)+j]*a);
+  return o;
+}
+
+/* =====================================================================================
+   3. UTILIDADES DE DIBUJO
+   ===================================================================================== */
+const nf = (v, d) => v.toLocaleString('es-ES', {minimumFractionDigits:d, maximumFractionDigits:d});
+function fmtNum(v){ // número "bonito" con coma decimal
+  const a = Math.abs(v);
+  if(a >= 100) return nf(v,0); if(a >= 10) return nf(v,1).replace(/,0$/,''); return nf(v,2).replace(/,?0+$/,'');
+}
+function fmtLong(m){ // longitud con unidades
+  const a = Math.abs(m);
+  if(a >= 1e4) return nf(m/1e3,0) + ' km';
+  if(a >= 1e3) return nf(m/1e3,1).replace(/,0$/,'') + ' km';
+  if(a >= 10) return nf(m,0) + ' m';
+  return nf(m,1).replace(/,0$/,'') + ' m';
+}
+function fmt3(m){ // longitud con tres cifras significativas (semiejes: 884 m, 1,77 km)
+  const a = Math.abs(m);
+  if(a >= 1e3){ const ak = a/1e3; return nf(m/1e3, ak >= 100 ? 0 : ak >= 10 ? 1 : 2) + ' km'; }
+  return nf(m, a >= 100 ? 0 : a >= 10 ? 1 : 2) + ' m';
+}
+function fmtPeq(m){ // distancias que pueden ser muy pequeñas (error de la solución exacta en t = T)
+  const a = Math.abs(m);
+  if(a >= 10) return fmtLong(m);
+  if(a >= 1) return nf(m,1) + ' m';
+  if(a >= 0.01) return nf(m*100, a >= 0.1 ? 0 : 1) + ' cm';
+  return nf(m*1000, a >= 1e-3 ? 1 : 2) + ' mm';
+}
+function fmtVel(v){ // velocidad: [número, unidad]; por debajo de 1 m/s, en cm/s
+  return v >= 1 ? [fmtNum(v), 'm/s'] : [fmtNum(v*100), 'cm/s'];
+}
+function fmtTick(m, paso){   // marcas de los ejes: en km desde 1 km; signo menos tipográfico
+  let s;
+  if(Math.abs(m) < paso*1e-6) return '0';
+  if(Math.abs(m) >= 1000 - 1e-6) s = nf(m/1e3, paso >= 1000 ? 0 : (paso >= 100 ? 1 : 2)).replace(/,0+$/,'') + ' km';
+  else s = nf(m, paso >= 1 ? 0 : (paso >= 0.1 ? 1 : 2)) + ' m';
+  return s.replace('-', '−');
+}
+function pasoBonito(rango, n){
+  const bruto = rango/n, p = Math.pow(10, Math.floor(Math.log10(bruto))), r = bruto/p;
+  return p*(r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10);
+}
+function pasoSiguiente(paso){ // 1 → 2 → 5 → 10
+  const p = Math.pow(10, Math.floor(Math.log10(paso) + 1e-9)), r = paso/p;
+  return p*(r < 1.5 ? 2 : r < 3.5 ? 5 : 10);
+}
+function prepara(cv){
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  return {c, w, h, u: Math.min(w,h)/100};    // u: unidad relativa al tamaño del panel
+}
+function flecha(c, x0, y0, x1, y1, color, lw, cab){
+  const dx = x1-x0, dy = y1-y0, L = Math.hypot(dx,dy); if(L < 1) return;
+  cab = Math.min(cab, .45*L); const ux = dx/L, uy = dy/L;
+  c.strokeStyle = color; c.fillStyle = color; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1 - ux*cab*.8, y1 - uy*cab*.8); c.stroke();
+  c.beginPath(); c.moveTo(x1,y1);
+  c.lineTo(x1 - ux*cab - uy*cab*.42, y1 - uy*cab + ux*cab*.42);
+  c.lineTo(x1 - ux*cab + uy*cab*.42, y1 - uy*cab - ux*cab*.42); c.closePath(); c.fill();
+}
+const fuente = o => (o.it ? 'italic ' : '') + (o.neg ? '600 ' : '') + (o.tam||16) + 'px ' + (o.serif ? '"Cambria Math", Cambria, "Times New Roman", serif' : '"Segoe UI", Arial, sans-serif');
+function texto(c, s, x, y, o={}){
+  c.font = fuente(o);
+  c.textAlign = o.al || 'left'; c.textBaseline = o.bl || 'middle';
+  if(o.lim){ const an = c.measureText(s).width, m = 4, iz = c.textAlign === 'left' ? 0 : c.textAlign === 'right' ? an : an/2;
+             x = Math.min(Math.max(x, m + iz), o.lim - m - an + iz); }
+  if(o.halo !== false){ c.lineWidth = (o.tam||16)*.28; c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineJoin = 'round'; c.strokeText(s, x, y); }
+  c.fillStyle = o.color || '#161616'; c.fillText(s, x, y);
+}
+/* Rótulos sin solapes. Se registran como obstáculos puntos (ejes, curvas, flechas) y cajas (puntos materiales,
+   rótulos ya puestos); el rótulo de cada vector prueba varias posiciones alrededor de la punta y se queda con la
+   primera libre (o con la que menos tapa). Así no cae encima de un eje, de una trayectoria ni de otro rótulo.   */
+function creaRotulador(c, w, h, u){
+  const pts = [], cajas = [];
+  const Rt = {
+    seg(x0, y0, x1, y1, paso = 3){ const n = Math.max(1, Math.ceil(Math.hypot(x1-x0, y1-y0)/paso));
+      for(let i = 0; i <= n; i++) pts.push(x0 + (x1-x0)*i/n, y0 + (y1-y0)*i/n); },
+    punto(x, y){ pts.push(x, y); },
+    caja(x0, y0, x1, y1){ cajas.push([x0, y0, x1, y1]); },
+    disco(x, y, r){ cajas.push([x - r, y - r, x + r, y + r]); },
+    medida(s, o){ c.font = fuente(o); return [c.measureText(s).width, (o.tam||16)*.8]; },
+    cajaTexto(s, x, y, o){ const [an, al] = Rt.medida(s, o), a = o.al || 'left';
+      const x0 = a === 'left' ? x : a === 'right' ? x - an : x - an/2; return [x0, y - al/2, x0 + an, y + al/2]; },
+    fijo(s, x, y, o){ texto(c, s, x, y, o); cajas.push(Rt.cajaTexto(s, x, y, o)); },      // rótulo fijo, registrado
+    penal(k, m){ const a = k[0] - m, b = k[1] - m, e = k[2] + m, d = k[3] + m; let p = 0;
+      if(a < 2 || b < 2 || e > w - 2 || d > h - 2) p += 1e4;
+      for(let i = 0; i < pts.length; i += 2){ const X = pts[i], Y = pts[i+1]; if(X > a && X < e && Y > b && Y < d) p++; }
+      for(const q of cajas) if(q[0] < e && q[2] > a && q[1] < d && q[3] > b) p += 50;
+      return p; },
+    vector(s, x0, y0, x1, y1, o){
+      const L = Math.hypot(x1-x0, y1-y0); if(L < 3*u) return;
+      const ux = (x1-x0)/L, uy = (y1-y0)/L, nx = -uy, ny = ux, [an, al] = Rt.medida(s, o);
+      const dU = .8*u + Math.abs(ux)*an/2 + Math.abs(uy)*al/2, dN = .8*u + Math.abs(nx)*an/2 + Math.abs(ny)*al/2;
+      const cands = [[ux*dU, uy*dU], [nx*dN, ny*dN], [-nx*dN, -ny*dN], [ux*dU + nx*dN, uy*dU + ny*dN],
+                     [ux*dU - nx*dN, uy*dU - ny*dN], [-ux*.4*L + nx*dN, -uy*.4*L + ny*dN], [-ux*.4*L - nx*dN, -uy*.4*L - ny*dN]];
+      let mejor = null, pm = Infinity;
+      for(const [dx, dy] of cands){ const X = x1 + dx, Y = y1 + dy, k = [X - an/2, Y - al/2, X + an/2, Y + al/2], p = Rt.penal(k, .45*u);
+        if(p < pm){ pm = p; mejor = [X, Y, k]; if(p === 0) break; } }
+      c.save(); c.globalAlpha = o.alfa ?? 1; texto(c, s, mejor[0], mejor[1], Object.assign({}, o, {al:'center'})); c.restore();
+      cajas.push(mejor[2]);
+    },
+  };
+  return Rt;
+}
+function punto(c, x, y, r, color, borde){
+  c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.fillStyle = color; c.fill();
+  if(borde){ c.lineWidth = Math.max(1.5, r*.35); c.strokeStyle = '#fff'; c.stroke(); }
+}
+/* Reencuentro: al completar cada vuelta, M vuelve a O. Devuelve {k, f} durante un momento
+   (0,12 T de tiempo simulado) después de t = kT; f va de 0 a 1. Al final de la animación queda fijo. */
+const DUR_REENC = 0.12;
+function reencuentro(){
+  const tt = UI.t/T;
+  for(let k = 1; k <= EJ.vueltas; k++){ const d = tt - k; if(d > -1e-6 && d < DUR_REENC) return {k, f: Math.max(0, d/DUR_REENC)}; }
+  return null;
+}
+function textoReencuentro(k){
+  const nT = (k === 1 ? '' : k) + 'T', d = regreso[k] || 0;
+  return d < 0.03*EJ.param.valor/W ? `vuelve a O · t = ${nT}` : `t = ${nT} · a ${fmtLong(d)} de O`;
+}
+function destello(c, X, Y, u, f){                 // anillo alrededor de O que se desvanece
+  c.save(); c.globalAlpha = 1 - f;
+  c.beginPath(); c.arc(X, Y, 2.5*u, 0, 2*Math.PI);
+  c.fillStyle = 'rgba(21,56,126,.10)'; c.fill();
+  c.lineWidth = Math.max(2, .42*u); c.strokeStyle = COL.azulOsc; c.stroke();
+  c.restore();
+}
+
+/* =====================================================================================
+   4. ESTADO DE LA INTERFAZ
+   ===================================================================================== */
+const UI = { t:0, jugando:false, segPorVuelta:12, vel:false, fue:false, tray:false, cwLin:false,
+             ampliada:true, info:true, visible: EJ.casos.map(()=>true) };
+let limitesRel = null, kAmp = 1, regreso = [];
+
+function calculaLimites(){
+  // Vista relativa: caja de todas las trayectorias visibles (y el origen), en todo el intervalo.
+  // Incluye la de C-W (aunque no se muestre): a ẋ0 grande se sale de la exacta y taparía los rótulos de los ejes.
+  let xmin=0, xmax=0, ymin=0, ymax=0, dmax=0;
+  datos.forEach((d,ic) => { if(!UI.visible[ic]) return;
+    for(let i=0;i<NMUES;i++){
+      for(const arr of [d.ex, d.lin]){ const x = arr[6*i], y = arr[6*i+1];
+        xmin = Math.min(xmin,x); xmax = Math.max(xmax,x); ymin = Math.min(ymin,y); ymax = Math.max(ymax,y); }
+      const dr = Math.hypot(R + d.ex[6*i], d.ex[6*i+1], d.ex[6*i+2]) - R; dmax = Math.max(dmax, Math.abs(dr));
+    }});
+  // Caja simétrica respecto a O: O queda siempre en el centro (también con un solo caso visible) y la escala
+  // no cambia al ocultar un caso.
+  const Xs = Math.max(-xmin, xmax, 1e-9), Ys = Math.max(-ymin, ymax, 1e-9);
+  limitesRel = {xmin: -Xs, xmax: Xs, ymin: -Ys, ymax: Ys};
+  // Ampliación de la vista de fuera: 1, 2 o 5 ·10^n, con la desviación radial máxima ≈ 10 % del radio
+  // (la plantilla usa 24 %). Aquí el retraso/adelanto de M, ampliado, es 4 veces la desviación radial: con
+  // ampliaciones mayores las órbitas dibujadas ya no cortarían a la de la nave en el punto opuesto al de
+  // lanzamiento (el corte se desplaza un ángulo ≈ 4·k·ẋ0/(ωR)); con ×500 se desplaza ~15° y no se aprecia.
+  kAmp = 1;
+  if(dmax > 0){ const kk = 0.10*R/dmax, p = Math.pow(10, Math.floor(Math.log10(kk))), r = kk/p;
+                kAmp = Math.max(1, p*(r >= 5 ? 5 : r >= 2 ? 2 : 1)); }
+  // Distancia a O de la solución exacta al completar cada vuelta (casos visibles)
+  regreso = [];
+  for(let k = 1; k <= EJ.vueltas; k++){ let dm = 0; const i = Math.min(NMUES-1, k*NPV);
+    datos.forEach((d,ic) => { if(UI.visible[ic]) dm = Math.max(dm, Math.hypot(d.ex[6*i], d.ex[6*i+1], d.ex[6*i+2])); });
+    regreso[k] = dm; }
+}
+
+/* =====================================================================================
+   5. VISTA DESDE LA NAVE  (x hacia arriba = cénit; y hacia la IZQUIERDA = avance; z fuera)
+      Siempre con la misma escala en x e y: la elipse 2:1 se ve con su forma real.
+   ===================================================================================== */
+function dibujaRel(){
+  const {c, w, h, u} = prepara(document.getElementById('cRel'));
+  const L = limitesRel, mD = 5*u, mA = 7*u, mB = 9*u;                 // márgenes (izq. para rótulos)
+  const hol = 3*u;                                                     // holgura lateral: que M no toque la punta del eje y
+  const tam = Math.max(14, 3.0*u), altoU = h - mA - mB;
+  const cy0 = (L.ymax + L.ymin)/2, cx0 = (L.xmax + L.xmin)/2;
+  // Misma escala en los dos ejes; en vertical se deja sitio para las flechas de la velocidad inicial.
+  // Hasta tres pasadas: el margen izquierdo se ensancha si los rótulos del eje vertical no caben («−1500 km»);
+  // el paso de la rejilla (el mismo en los dos ejes) crece si los rótulos del eje horizontal se tocarían.
+  let mI = 11*u, s, ox, oy, py, ymM, ymm, xmM, xmm;
+  c.font = (tam*.85) + 'px "Segoe UI", Arial, sans-serif';
+  const anchoEt = (v, p) => c.measureText(fmtTick(v, p)).width;
+  for(let pasada = 0; pasada < 3; pasada++){
+    const anchoU = w - mI - mD - 2*hol;
+    s = Math.min(anchoU/(L.ymax - L.ymin), altoU/(1.5*(L.xmax - L.xmin)));
+    ox = mI + hol + anchoU/2 + s*cy0; oy = mA + altoU/2 + s*cx0;      // píxel del origen O
+    ymM = (ox - (w - mD))/s; ymm = (ox - mI)/s;                        // y visibles (der. → izq.)
+    xmM = (oy - mA)/s;       xmm = (oy - (h - mB))/s;
+    py = pasoBonito(ymm - ymM, Math.max(3, Math.round((w - mI - mD)/(15*u))));
+    const extH = p => Math.max(anchoEt(Math.ceil(ymM/p)*p, p), anchoEt(Math.floor(ymm/p)*p, p));
+    for(let n = 0; n < 4 && extH(py) + 2.2*u > py*s; n++) py = pasoSiguiente(py);
+    const extV = Math.max(anchoEt(Math.ceil(xmm/py)*py, py), anchoEt(Math.floor(xmM/py)*py, py));
+    if(pasada === 2 || extV + 2.4*u <= mI) break;
+    mI = extV + 2.4*u;
+  }
+  const sx = s, sy = s, px = py;                                       // rejilla cuadrada
+  const P = (x, y) => [ox - sy*y, oy - sx*x];
+  const Rt = creaRotulador(c, w, h, u);
+  c.lineWidth = 1; c.strokeStyle = COL.rejilla;
+  for(let v = Math.ceil(ymM/py)*py; v <= ymm; v += py){ const X = P(0,v)[0]; c.beginPath(); c.moveTo(X,mA); c.lineTo(X,h-mB); c.stroke();
+    Rt.fijo(fmtTick(v,py), X, h - mB + 1.6*u + tam*.42, {tam:tam*.85, color:COL.gris, al:'center', halo:false}); }
+  for(let v = Math.ceil(xmm/px)*px; v <= xmM; v += px){ const Y = P(v,0)[1]; c.beginPath(); c.moveTo(mI,Y); c.lineTo(w-mD,Y); c.stroke();
+    if(Math.abs(v) > px*1e-6) Rt.fijo(fmtTick(v,px), mI - 1.2*u, Y, {tam:tam*.85, color:COL.gris, al:'right', halo:false}); }
+  // ejes del triedro (naranja)
+  const [Ox, Oy] = P(0,0);
+  flecha(c, Ox, h - mB, Ox, mA - 3*u, COL.naranja, Math.max(2, .38*u), 2.2*u);
+  flecha(c, w - mD, Oy, mI - 2*u, Oy, COL.naranja, Math.max(2, .38*u), 2.2*u);
+  Rt.seg(Ox, h - mB, Ox, mA - 3*u); Rt.seg(w - mD, Oy, mI - 2*u, Oy);
+  Rt.fijo('x', Ox + 1.3*u, mA - 2.6*u, {tam:tam*1.25, it:true, serif:true, color:COL.naranja});
+  Rt.fijo('(cénit)', Ox + 3.6*u, mA - 2.6*u, {tam:tam*.85, color:COL.naranja});
+  Rt.fijo('y', mI - 2.2*u, Oy - 2.2*u, {tam:tam*1.25, it:true, serif:true, color:COL.naranja, al:'center'});
+  Rt.fijo('avance', mI - 0.6*u, Oy + 2.4*u, {tam:tam*.85, color:COL.naranja, al:'right'});   // en el margen: las elipses llegan al borde
+  // Tierra, abajo
+  flecha(c, w - mD - 4*u, h - mB - 9*u, w - mD - 4*u, h - mB - 2.5*u, COL.gris, Math.max(1.5,.28*u), 1.6*u);
+  Rt.seg(w - mD - 4*u, h - mB - 9*u, w - mD - 4*u, h - mB - 2.5*u);
+  Rt.fijo('Tierra', w - mD - 5.2*u, h - mB - 5*u, {tam:tam*.85, color:COL.gris, al:'right'});
+  // trayectorias (y sus puntos, como obstáculos para los rótulos)
+  const iAct = Math.min(NMUES-1, Math.round(UI.t/T*NPV));
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return; const col = EJ.casos[ic].color;
+    const traza = (arr, hasta) => { c.beginPath();
+      for(let i=0;i<=hasta;i++){ const [X,Y] = P(arr[6*i], arr[6*i+1]); i ? c.lineTo(X,Y) : c.moveTo(X,Y); if(i % 4 === 0) Rt.punto(X, Y); }
+      c.lineJoin = 'round'; c.stroke(); };
+    if(UI.tray){ c.setLineDash([]); c.lineWidth = Math.max(2,.35*u); c.strokeStyle = col; c.globalAlpha = .25; traza(d.ex, NMUES-1); c.globalAlpha = 1; }
+    if(UI.cwLin){ c.setLineDash([1.6*u, 1.1*u]); c.lineWidth = Math.max(1.5,.3*u); c.strokeStyle = '#000'; traza(d.lin, UI.tray ? NMUES-1 : iAct); c.setLineDash([]); }
+    c.lineWidth = Math.max(2.5,.5*u); c.strokeStyle = col; traza(d.ex, iAct);
+  });
+  // velocidades iniciales en O (naranja), para preguntar antes de reproducir; se desvanecen al avanzar
+  const aIni = Math.max(0, Math.min(1, 1 - UI.t/(0.06*T)));
+  if(aIni > 0){
+    c.save(); c.globalAlpha = aIni;
+    datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+      const sg = Math.sign(d.ci[3]);                                   // +1 hacia arriba, −1 hacia abajo
+      const yT = Oy - sg*((sg > 0 ? sx*L.xmax : -sx*L.xmin) + 3.2*u);  // la punta, más allá de la elipse
+      flecha(c, Ox, Oy, Ox, yT, COL.naranja, Math.max(3, .62*u), 2.5*u);
+      Rt.fijo(EJ.casos[ic].etiqueta, Ox + sg*1.7*u, yT + sg*1.1*u,
+              {tam:tam*1.1, it:true, serif:true, color:COL.naranja, al: sg > 0 ? 'left' : 'right'});
+    });
+    c.restore();
+  }
+  // velocidad y fuerzas en las partículas (primero las flechas; los rótulos, al final)
+  const rotulos = [];
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+    const s = estado(d.ex, UI.t), [X, Y] = P(s[0], s[1]);
+    if(UI.vel && aIni < 1){ const kv = escalaVec('v', sx, sy, u), X1 = X - sy*s[4]*kv, Y1 = Y - sx*s[3]*kv;
+      c.save(); c.globalAlpha = 1 - aIni; flecha(c, X, Y, X1, Y1, COL.naranja, Math.max(2.5,.45*u), 2*u); c.restore();
+      Rt.seg(X, Y, X1, Y1);
+      rotulos.push(['v', X, Y, X1, Y1, {tam:tam*1.1, it:true, serif:true, neg:true, color:COL.naranja, alfa:1 - aIni}]); }
+    if(UI.fue){ const ka = escalaVec('a', sx, sy, u);
+      const gx = 3*W*W*s[0];                                   // gradiente de gravedad (Hill): (3w²x, 0)
+      const cx = 2*W*s[4], cy = -2*W*s[3];                     // Coriolis: (2w y', -2w x')
+      const Yg = Y - sx*gx*ka, Xc = X - sy*cy*ka, Yc = Y - sx*cx*ka;
+      flecha(c, X, Y, X, Yg, COL.rojo, Math.max(2.5,.45*u), 2*u);
+      flecha(c, X, Y, Xc, Yc, COL.rojo, Math.max(2.5,.45*u), 2*u);
+      Rt.seg(X, Y, X, Yg); Rt.seg(X, Y, Xc, Yc);
+      rotulos.push(['3ω²x', X, Y, X, Yg, {tam:tam, color:COL.rojo, serif:true, it:true}]);
+      rotulos.push(['Coriolis', X, Y, Xc, Yc, {tam:tam*.9, color:COL.rojo}]);
+    }
+  });
+  // partículas y, encima, la nave O (en t = 0 y en cada reencuentro coinciden)
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+    const s = estado(d.ex, UI.t), [X, Y] = P(s[0], s[1]); punto(c, X, Y, 1.3*u, EJ.casos[ic].color, true); Rt.disco(X, Y, 1.3*u); });
+  const re = reencuentro(), vuelve = re && regreso[re.k] < 0.03*EJ.param.valor/W;
+  if(vuelve) destello(c, Ox, Oy, u, re.f);
+  punto(c, Ox, Oy, 1.5*u, COL.azulOsc, true); Rt.disco(Ox, Oy, vuelve ? 2.7*u : 1.5*u);
+  Rt.fijo('O', Ox - 2.5*u, Oy + 2.8*u, {tam:tam*1.15, it:true, serif:true, al:'right'});
+  // rótulo del reencuentro, encima de las elipses
+  if(re){ const yR = Oy - sx*L.xmax - 3.4*u; c.save(); c.globalAlpha = Math.min(1, (1 - re.f)/0.3);
+    Rt.fijo(textoReencuentro(re.k), Ox + 1.6*u, yR, {tam:tam, neg:true, color:COL.azulOsc}); c.restore(); }
+  // rótulos de los vectores, sin solapes
+  rotulos.forEach(r => Rt.vector(...r));
+  dibujaRel.P = P; dibujaRel.esc = {sx, sy};
+}
+/* Escalas de los vectores. Se dibujan con la misma escala de cada eje que las trayectorias (así la
+   velocidad es tangente a la curva dibujada) y se normalizan para que el mayor valor que toman en
+   pantalla, en todo el recorrido, mida 13 unidades u (13 % del lado menor del panel).            */
+let cacheVec = {clave:''};
+function escalaVec(tipo, sx, sy, u){
+  const clave = [sx, sy, UI.visible.join(), NMUES, EJ.param.valor].join('|');
+  if(cacheVec.clave !== clave){
+    let mv = 1e-30, ma = 1e-30;
+    datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+      for(let i=0;i<NMUES;i++){ const x = d.ex[6*i], vx = d.ex[6*i+3], vy = d.ex[6*i+4];
+        mv = Math.max(mv, Math.hypot(sy*vy, sx*vx));
+        ma = Math.max(ma, Math.abs(sx*3*W*W*x), Math.hypot(sy*2*W*vx, sx*2*W*vy)); } });
+    cacheVec = {clave, mv, ma};
+  }
+  return 13*u/(tipo === 'v' ? cacheVec.mv : cacheVec.ma);
+}
+function calculaMaximos(){ cacheVec.clave = ''; }
+
+/* =====================================================================================
+   6. VISTA DESDE FUERA  (Tierra en el centro; la nave arriba en t = 0; giro antihorario)
+      Ampliación: el punto M se dibuja a una distancia R + k(r_M − R) y con un ángulo
+      ωt + k·φ, donde φ es el ángulo que M va por delante de la nave. k = 1: escala real.
+   ===================================================================================== */
+function dibujaAbs(){
+  const {c, w, h, u} = prepara(document.getElementById('cAbs'));
+  const tam = Math.max(14, 3.0*u);
+  const cx = w/2, cy = h/2 + 1*u, Rp = 0.355*Math.min(w, h);          // px de la órbita de la nave
+  const k = UI.ampliada ? kAmp : 1;
+  const Pol = (r, a) => [cx - Rp*(r/R)*Math.sin(a), cy - Rp*(r/R)*Math.cos(a)];
+  // Tierra (no a escala)
+  c.beginPath(); c.arc(cx, cy, 0.30*Rp, 0, 2*Math.PI); c.fillStyle = COL.tierra; c.fill();
+  c.lineWidth = Math.max(1.5,.3*u); c.strokeStyle = COL.azul; c.stroke();
+  texto(c, 'E', cx + .3*Rp*.55, cy + .3*Rp*.55, {tam:tam, it:true, serif:true, color:COL.azul, halo:false});
+  // órbita de la nave
+  c.beginPath(); c.arc(cx, cy, Rp, 0, 2*Math.PI); c.lineWidth = Math.max(2,.35*u); c.strokeStyle = COL.gris; c.stroke();
+  { const a = 0.75*Math.PI, [X1,Y1] = Pol(R, a - 0.16), [X2,Y2] = Pol(R, a); flecha(c, X1, Y1, X2, Y2, COL.gris, Math.max(2,.35*u), 2.2*u); }
+  // trayectorias de M (ampliadas)
+  const iAct = Math.min(NMUES-1, Math.round(UI.t/T*NPV));
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return; const col = EJ.casos[ic].color;
+    const PM = i => { const X = R + d.ex[6*i], Y = d.ex[6*i+1], r = Math.hypot(X, Y), phi = Math.atan2(Y, X);
+                      return Pol(R + k*(r - R), W*i*T/NPV + k*phi); };
+    const traza = hasta => { c.beginPath(); for(let i=0;i<=hasta;i++){ const [X,Y] = PM(i); i ? c.lineTo(X,Y) : c.moveTo(X,Y); } c.stroke(); };
+    if(UI.tray){ c.lineWidth = Math.max(2,.35*u); c.strokeStyle = col; c.globalAlpha = .25; traza(NMUES-1); c.globalAlpha = 1; }
+    c.lineWidth = Math.max(2.5,.5*u); c.strokeStyle = col; traza(iAct);
+  });
+  // punto opuesto al de lanzamiento: ahí cortan las dos órbitas a la de la nave
+  { const [X, Y] = Pol(R, Math.PI); c.beginPath(); c.arc(X, Y, 1.25*u, 0, 2*Math.PI);
+    c.lineWidth = Math.max(1.5,.3*u); c.strokeStyle = COL.gris; c.fillStyle = '#fff'; c.fill(); c.stroke(); }
+  // nave y ejes del triedro orbital (naranja). El eje y, más largo que el x cuando hace falta: en la vista
+  // ampliada M se adelanta o se retrasa hasta 4·k·ẋ0/ω, y su rótulo debe quedar fuera de ese recorrido.
+  const aO = W*UI.t, [Ox, Oy] = Pol(R, aO), ex = [-Math.sin(aO), -Math.cos(aO)], ey = [-Math.cos(aO), Math.sin(aO)];
+  const lE = 0.16*Rp, lEy = Math.min(0.32*Rp, Math.max(lE, 4*k*EJ.param.valor/W/R*Rp + 3.6*u));
+  flecha(c, Ox, Oy, Ox + ex[0]*lE, Oy + ex[1]*lE, COL.naranja, Math.max(2,.35*u), 1.8*u);
+  flecha(c, Ox, Oy, Ox + ey[0]*lEy, Oy + ey[1]*lEy, COL.naranja, Math.max(2,.35*u), 1.8*u);
+  texto(c, 'x', Ox + ex[0]*(lE + 2.2*u), Oy + ex[1]*(lE + 2.2*u), {tam:tam*1.1, it:true, serif:true, color:COL.naranja, al:'center'});
+  texto(c, 'y', Ox + ey[0]*(lEy + 2.2*u) + ex[0]*.7*u, Oy + ey[1]*(lEy + 2.2*u) + ex[1]*.7*u, {tam:tam*1.1, it:true, serif:true, color:COL.naranja, al:'center'});
+  // partículas
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+    const s = estado(d.ex, UI.t), X = R + s[0], Y = s[1], r = Math.hypot(X,Y), phi = Math.atan2(Y,X);
+    const [Mx, My] = Pol(R + k*(r - R), aO + k*phi); punto(c, Mx, My, 1.3*u, EJ.casos[ic].color, true); });
+  // reencuentro en O
+  const re = reencuentro(), vuelve = re && regreso[re.k] < 0.03*EJ.param.valor/W;
+  if(vuelve) destello(c, Ox, Oy, u, re.f);
+  punto(c, Ox, Oy, 1.5*u, COL.azulOsc, true);
+  // rótulo O hacia la Tierra: M pasa por delante, por detrás, por encima y por debajo de O, pero no ahí
+  texto(c, 'O', Ox - ex[0]*4.4*u, Oy - ex[1]*4.4*u, {tam:tam*1.15, it:true, serif:true, al:'center'});
+  if(re){ c.save(); c.globalAlpha = Math.min(1, (1 - re.f)/0.3);
+    texto(c, textoReencuentro(re.k), Ox + 2.8*u, Oy - 3.6*u, {tam:tam, neg:true, color:COL.azulOsc, lim:w});
+    c.restore(); }
+  // nota de escala
+  texto(c, UI.ampliada ? (k > 1 ? `Desviaciones respecto a la órbita de la nave ampliadas ×${nf(k,0)} · Tierra no a escala`
+                                : 'Desviaciones a escala real (no hace falta ampliar) · Tierra no a escala')
+                       : (kAmp >= 20 ? 'Escala real: la partícula y la nave no se distinguen · Tierra no a escala'
+                                     : 'Escala real · Tierra no a escala'),
+        2*u, h - 2.6*u, {tam:tam*.82, color:COL.gris});
+}
+
+/* =====================================================================================
+   7. BUCLE, CONTROLES Y TECLADO
+   ===================================================================================== */
+function dibuja(){
+  dibujaRel(); dibujaAbs();
+  const tt = UI.t/T;
+  document.getElementById('reloj').innerHTML = `t = ${nf(tt,2)} T<small>${nf(UI.t/60,1)} min</small>`;
+  { const et = UI.jugando ? '❚❚ Pausa' : (UI.t >= EJ.vueltas*T - 1e-6 ? '▶ Otra vez' : '▶ Reproducir'), b = document.getElementById('bPlay'); if(b.textContent !== et) b.textContent = et; }
+}
+let tAnt = null;
+function bucle(ts){
+  if(UI.jugando){
+    if(tAnt !== null) UI.t += (ts - tAnt)/1000 * T/UI.segPorVuelta;
+    if(UI.t >= EJ.vueltas*T){ UI.t = EJ.vueltas*T; UI.jugando = false; }
+  }
+  tAnt = ts; dibuja(); requestAnimationFrame(bucle);
+}
+function rehaz(){ calcula(); calculaLimites(); calculaMaximos(); EJ.alCambiarParam(EJ.param.valor); }
+
+const $ = id => document.getElementById(id);
+function alterna(id, campo, boton){ UI[campo] = !UI[campo]; $(boton||id).classList.toggle('on', UI[campo]); }
+$('bPlay').onclick = () => { if(UI.t >= EJ.vueltas*T - 1e-6) UI.t = 0; UI.jugando = !UI.jugando; };
+$('bReset').onclick = () => { UI.t = 0; UI.jugando = false; };
+document.querySelectorAll('[data-vel]').forEach(b => b.onclick = () => {
+  UI.segPorVuelta = +b.dataset.vel; document.querySelectorAll('[data-vel]').forEach(o => o.classList.toggle('on', o === b)); });
+$('bVel').onclick = () => alterna('bVel','vel');
+$('bFue').onclick = () => alterna('bFue','fue');
+$('bTray').onclick = () => alterna('bTray','tray');
+$('bCW').onclick = () => alterna('bCW','cwLin');
+$('bAmp').onclick = () => { UI.ampliada = true; $('bAmp').classList.add('on'); $('bReal').classList.remove('on'); };
+$('bReal').onclick = () => { UI.ampliada = false; $('bReal').classList.add('on'); $('bAmp').classList.remove('on'); };
+$('bInfo').onclick = () => { UI.info = !UI.info; $('info').classList.toggle('oculto', !UI.info); $('bInfo').classList.toggle('on', UI.info); };
+$('bFull').onclick = () => { try{ const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if(p && p.catch) p.catch(()=>{}); }catch(err){} };
+// casos
+EJ.casos.forEach((cs, i) => { const b = document.createElement('button'); b.className = 'on';
+  b.innerHTML = `<span class="muestra" style="background:${cs.color}"></span>${cs.etiqueta}`;
+  b.onclick = () => { UI.visible[i] = !UI.visible[i]; if(!UI.visible.some(v=>v)){ UI.visible[i] = true; return; }
+                      b.classList.toggle('on', UI.visible[i]); calculaLimites(); };
+  $('grupoCasos').appendChild(b); });
+// parámetro (escala logarítmica)
+const lmin = Math.log(EJ.param.min), lmax = Math.log(EJ.param.max);
+$('etParam').textContent = EJ.param.etiqueta;
+const muestraParam = () => { $('vParam').textContent = '= ' + fmtVel(EJ.param.valor).join(' '); };
+$('rParam').value = Math.round(1000*(Math.log(EJ.param.valor) - lmin)/(lmax - lmin));
+$('rParam').oninput = e => { const l = lmin + (+e.target.value)/1000*(lmax - lmin); let v = Math.exp(l);
+  const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); EJ.param.valor = Math.round(v/p)*p; muestraParam(); rehaz(); };
+muestraParam();
+// teclado (la tecla M no hace nada aquí: la vista relativa usa siempre la misma escala en x e y)
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT' && e.key !== ' ') return;
+  if(e.target.tagName === 'BUTTON' && e.key === ' ') e.target.blur();      // espacio = reproducir, no «pulsar» el último botón
+  const k = e.key.toLowerCase();
+  if(k === ' '){ e.preventDefault(); $('bPlay').click(); }
+  else if(k === 'r') $('bReset').click();
+  else if(k === 'arrowright'){ UI.jugando = false; UI.t = Math.min(EJ.vueltas*T, UI.t + T/48); }
+  else if(k === 'arrowleft'){ UI.jugando = false; UI.t = Math.max(0, UI.t - T/48); }
+  else if(k === 'v') $('bVel').click(); else if(k === 'g') $('bFue').click();
+  else if(k === 't') $('bTray').click(); else if(k === 'c') $('bCW').click();
+  else if(k === 'e') $('bInfo').click();
+  else if(k === 'f') $('bFull').click();
+  else if(k === 'a'){ UI.ampliada ? $('bReal').click() : $('bAmp').click(); }
+});
+rehaz();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

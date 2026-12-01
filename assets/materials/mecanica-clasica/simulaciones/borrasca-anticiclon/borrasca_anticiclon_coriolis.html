@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrasca y anticiclón: la fuerza de Coriolis — Mecánica Clásica</title>
+<style>
+/* Animación «Borrasca y anticiclón» (apuntes §9.1.2), versión autónoma para el aula: sin internet, sin librerías.
+   Las escenas son las mismas que las de la animación publicada en claude.ai. */
+html,body{ margin:0; height:100%; background:#fff; overflow:hidden; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; }
+body{ display:flex; flex-direction:column; height:100vh; }
+#visor{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#fff; }
+#stage{ position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; }
+.escena{ position:absolute; inset:0; display:none; }
+/* ---- base.css de la animación ---- */
+#stage { --ground:#FFFFFF; --main:#1E50B4; --second:#161616; --accent:#D77300; color:var(--second);
+  --sans:"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif; --serif:"STIX Two Text","Cambria Math",Cambria,"Times New Roman",serif;
+  font-family:var(--sans, system-ui, sans-serif);
+  --gradp:#00873C; --cor:#C41E1E;
+  --iso:color-mix(in srgb, var(--main) 42%, var(--ground)); --isof:color-mix(in srgb, var(--main) 9%, var(--ground)); --aire:color-mix(in srgb, var(--main) 80%, var(--second));
+  --estela:color-mix(in srgb, var(--main) 38%, var(--ground)); --tenue:color-mix(in srgb, var(--second) 52%, var(--ground)); --velo:color-mix(in srgb, var(--ground) 88%, transparent) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:18px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:64px; line-height:1.08; font-weight:700 } .sub { font-size:34px; line-height:1.3; color:color-mix(in srgb, var(--second) 78%, var(--ground)) }
+.big { font-size:128px; line-height:1.02; letter-spacing:-1px }
+.m { font-family:var(--serif, Georgia, serif); font-style:italic }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.letra { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; display:flex; align-items:center; justify-content:center; font-size:62px; font-weight:700; color:var(--main) }
+.ley { position:absolute; left:110px; bottom:60px; display:flex; flex-direction:column; gap:10px; font-size:30px; padding:16px 22px; border-radius:14px; background:var(--velo) }
+.ley-i { display:flex; align-items:center; gap:16px } .ley-i svg { width:64px; height:24px; flex:none }
+.hemi { position:absolute; right:80px; top:64px; display:flex; align-items:center; gap:18px; font-size:27px; line-height:1.25; padding:10px 16px; border-radius:14px; background:var(--velo) } .hemi svg { width:104px; height:104px; flex:none }
+.hemi-t { display:flex; flex-direction:column } .hemi-t > * { margin:0 } .hemi-t b { font-size:30px }
+.tag { position:absolute; font-size:38px; font-weight:700; text-align:center; width:600px; margin-left:-300px }
+.tag small { display:block; font-size:30px; font-weight:400; color:color-mix(in srgb, var(--second) 72%, var(--ground)) }
+.tfx-w { display:inline-block; }
+/* ---- barra de controles ---- */
+footer{ display:flex; flex-wrap:wrap; align-items:center; gap:.45em .8em; padding:.45em 1.1em .55em; background:#f3f5f9; border-top:1px solid #d8dde6;
+  font-size:clamp(14px, 1.05vw, 24px); }
+button{ font:inherit; font-size:.92em; padding:.28em .7em; border:1px solid #b9c2d0; border-radius:5px; background:#fff; color:#1c2a3a; cursor:pointer; white-space:nowrap; }
+button:hover{ border-color:rgb(0,51,102); }
+button.on{ background:rgb(0,51,102); color:#fff; border-color:rgb(0,51,102); }
+button.principal{ width:8.4em; font-weight:600; text-align:left; }
+.grupo{ display:flex; align-items:center; gap:.3em; flex-wrap:wrap; }
+.et{ color:rgb(95,95,95); font-size:.88em; margin-right:.15em; }
+#barra{ flex:1 1 12em; accent-color:rgb(0,51,102); min-width:8em; }
+#reloj{ font-variant-numeric:tabular-nums; color:rgb(0,51,102); font-weight:600; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="visor"><div id="stage"></div></div>
+<footer>
+  <button id="bPlay" class="principal" title="Espacio">▶ Reproducir</button>
+  <button id="bReset" title="R">⟲ Reiniciar</button>
+  <div class="grupo" id="grupoEsc"><span class="et">Escenas</span></div>
+  <button id="bParar" title="P">Pausa en cada escena</button>
+  <input type="range" id="barra" min="0" max="3000" step="1" value="0" aria-label="Tiempo">
+  <span id="reloj">0,0 / 30,0 s</span>
+  <button id="bFull" title="F">⛶</button>
+</footer>
+<script>
+"use strict";
+/* =====================================================================================
+   1. Kit mínimo (lo que usan las escenas) y reproductor
+   ===================================================================================== */
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const BASE = {
+  W: 1920, H: 1080,
+  clamp01, seg: (t, a, b) => clamp01((t - a) / (b - a)), lerp: (a, b, p) => a + (b - a) * p,
+  eo: x => 1 - Math.pow(1 - x, 3), ei: x => x * x * x,
+  eio: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  eob: (x, s = 1.4) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2),
+  rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
+  h(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.children.length === 1 ? d.firstElementChild : d; },
+};
+BASE.TextFx = {
+  fadeFromRight(el, t, t0, o = {}) {
+    const st = o.stagger ?? 0.11, du = o.dur ?? 0.5, dx = o.dx ?? 30;
+    if (!el._tfx) { const ws = el.textContent.split(' '); el.textContent = ''; el._tfx = ws.map((w, i) => { const s = document.createElement('span'); s.className = 'tfx-w'; s.textContent = w; el.append(s); if (i < ws.length - 1) el.append(' '); return s; }); }
+    el._tfx.forEach((s, i) => { const p = BASE.eo(BASE.seg(t, t0 + i * st, t0 + i * st + du)); s.style.opacity = p; s.style.transform = 'translateX(' + ((1 - p) * dx).toFixed(1) + 'px)'; });
+  },
+};
+const ESCENAS = [
+  { id: 'titulo', name: 'Título', dur: 3.5 },
+  { id: 'recto', name: 'Sin rotación', dur: 5 },
+  { id: 'borrasca', name: 'La borrasca', dur: 10 },
+  { id: 'anticiclon', name: 'El anticiclón', dur: 8 },
+  { id: 'resumen', name: 'En resumen', dur: 3.5 },
+];
+let acum = 0; ESCENAS.forEach(e => { e.start = acum; acum += e.dur; });
+const TOTAL = acum, stage = document.getElementById('stage'), DEF = {};
+function kitDe(id) {
+  const e = ESCENAS.find(x => x.id === id), cont = document.createElement('div');
+  cont.className = 'escena'; stage.append(cont); e.cont = cont;
+  return Object.assign({}, BASE, { stage: cont, dur: e.dur, start: e.start, scene(sid, def) { DEF[sid] = def; e.def = def; } });
+}
+
+/* =====================================================================================
+   2. Módulos de la animación (shared.js y una escena por módulo)
+   ===================================================================================== */
+(function (kit) {
+// Aire sobre un mapa del tiempo, visto desde arriba (hemisferio norte). Modelo, en unidades del tamaño L del sistema:
+//   a = sg A r e^(-r^2/2) r_hat      gradiente de presión por unidad de masa (sg = -1 borrasca, hacia dentro; +1 anticiclón)
+//     + f (vy, -vx)                  Coriolis, -2 w x v: perpendicular a v, a su DERECHA
+//     - lam(tau) (v - vg t_hat)      ajuste hacia el viento de gradiente, que se enciende poco a poco
+// En el estado final, sobre una isobara: borrasca, -gradP hacia dentro > F_IC hacia fuera; anticiclón, F_IC hacia dentro > -gradP hacia fuera.
+window.W = {
+  ss(a, b, x) { x = Math.min(Math.max((x - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); },
+  ap(o, r) { return o.A * r * Math.exp(-r * r / 2); },
+  vg(o, r) {
+    const a = W.ap(o, r), f = o.f;
+    return o.sg < 0 ? (-f * r + Math.sqrt(f * f * r * r + 4 * r * a)) / 2 : (f * r - Math.sqrt(Math.max(f * f * r * r - 4 * a * r, 0))) / 2;
+  },
+  acc(o, s, tau) {
+    const x = s[0], y = s[1], vx = s[2], vy = s[3], r = Math.hypot(x, y) + 1e-9, ux = x / r, uy = y / r, a = o.sg * W.ap(o, r);
+    let fx = a * ux + o.f * vy, fy = a * uy - o.f * vx;
+    const lam = (o.lam || 0) * W.ss(o.t1 || 0, o.t2 || 1, tau);
+    if (lam) { const g = W.vg(o, r), tx = o.sg < 0 ? -uy : uy, ty = o.sg < 0 ? ux : -ux; fx -= lam * (vx - g * tx); fy -= lam * (vy - g * ty); }
+    return [vx, vy, fx, fy];
+  },
+  sim(o) {
+    const dt = o.dt || 0.02, n = Math.ceil(o.T / dt) + 1;
+    return o.angs.map((ang) => {
+      const tr = new Float32Array(4 * n); let s = [o.r0 * Math.cos(ang), o.r0 * Math.sin(ang), 0, 0], tau = 0;
+      const add = (p, k, h) => p.map((v, j) => v + h * k[j]);
+      for (let i = 0; i < n; i++) {
+        tr.set(s, 4 * i);
+        const k1 = W.acc(o, s, tau), k2 = W.acc(o, add(s, k1, dt / 2), tau + dt / 2), k3 = W.acc(o, add(s, k2, dt / 2), tau + dt / 2), k4 = W.acc(o, add(s, k3, dt), tau + dt);
+        s = s.map((v, j) => v + dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); tau += dt;
+      }
+      return tr;
+    });
+  },
+  at(tr, dt, tau) {
+    const n = tr.length / 4, f = Math.min(Math.max(tau / dt, 0), n - 1), i = Math.min(Math.floor(f), n - 2), q = f - i;
+    return [0, 1, 2, 3].map((j) => tr[4 * i + j] * (1 - q) + tr[4 * (i + 1) + j] * q);
+  },
+  fuerzas(o, s) {
+    const r = Math.hypot(s[0], s[1]) + 1e-9, a = o.sg * W.ap(o, r);
+    return { p: [a * s[0] / r, a * s[1] / r], c: [o.f * s[3], -o.f * s[2]] };
+  },
+  estela(tr, dt, tau, cx, cy, L, paso, desde) {
+    const n = Math.min(tr.length / 4 - 1, Math.floor(tau / dt)); let s = '';
+    for (let i = Math.max(0, Math.floor((desde || 0) / dt)); i <= n; i += paso) s += (cx + L * tr[4 * i]).toFixed(1) + ',' + (cy - L * tr[4 * i + 1]).toFixed(1) + ' ';
+    const e = W.at(tr, dt, tau); return s + (cx + L * e[0]).toFixed(1) + ',' + (cy - L * e[1]).toFixed(1);
+  },
+  isobaras(cls, cx, cy, L, radios) {
+    return '<g class="' + cls + '">' + radios.map((r, i) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * L).toFixed(1) + '" style="fill:none;stroke:var(--iso);stroke-width:' + (i ? 2.5 : 3) + ';opacity:' + (1 - 0.13 * i).toFixed(2) + '"/>').join('') +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="52" style="fill:var(--ground);stroke:var(--main);stroke-width:4"/></g>';
+  },
+  flecha(cls, color, w) {
+    return '<g class="' + cls + '" style="opacity:0"><path style="fill:none;stroke:' + color + ';stroke-width:' + w + ';stroke-linecap:round"/><path style="fill:' + color + '"/></g>';
+  },
+  pon(g, x0, y0, x1, y1, op) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+    if (L < 6 || !(op > 0.01)) { g.style.opacity = 0; return; }
+    const h = Math.min(22, 0.42 * L), ux = dx / L, uy = dy / L, bx = x1 - ux * h, by = y1 - uy * h;
+    g.style.opacity = op;
+    g.children[0].setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'L' + (x1 - ux * h * 0.7).toFixed(1) + ' ' + (y1 - uy * h * 0.7).toFixed(1));
+    g.children[1].setAttribute('d', 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + (bx - uy * h * 0.48).toFixed(1) + ' ' + (by + ux * h * 0.48).toFixed(1) + 'L' + (bx + uy * h * 0.48).toFixed(1) + ' ' + (by - ux * h * 0.48).toFixed(1) + 'Z');
+  },
+  hemi(cls) {
+    return '<div class="hemi ' + cls + '"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="33" style="fill:var(--isof);stroke:var(--iso);stroke-width:2.5"/>' +
+      '<circle cx="55" cy="55" r="4" style="fill:var(--second)"/>' +
+      '<path d="M99.2 71.1 A47 47 0 1 0 13 68" style="fill:none;stroke:var(--second);stroke-width:3.5;stroke-linecap:round"/><path d="M10.8 71.1 L1.1 61.9 L12.3 57.7 Z" style="fill:var(--second)"/></svg>' +
+      '<div class="hemi-t"><b>Hemisferio norte</b><span>visto desde arriba</span></div></div>';
+  },
+  ley(cls, items) {
+    return '<div class="ley ' + cls + '">' + items.map(([c, t]) => '<div class="ley-i"><svg viewBox="0 0 64 24"><path d="M4 12H44" style="stroke:' + c + ';stroke-width:6;stroke-linecap:round"/><path d="M60 12L40 2V22Z" style="fill:' + c + '"/></svg><span>' + t + '</span></div>').join('') + '</div>';
+  },
+};
+})(BASE);
+
+(function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+Object.assign(W, {
+  OB: { sg: -1, A: 1, f: 0.6 },
+  OA: { sg: 1, A: 0.085, f: 0.6 },
+  giro(kit, cls, o, cx, cy, L, radios, porAnillo, rate, seed) {
+    const r = kit.rng(seed), list = [];
+    radios.forEach((rr) => { for (let k = 0; k < porAnillo; k++) list.push({ r: rr, th0: (k + r() * 0.6) * 2 * Math.PI / porAnillo, w: -o.sg * W.vg(o, rr) / rr * rate }); });
+    return {
+      markup: '<g class="' + cls + '">' + list.map(() => '<path style="fill:none;stroke:var(--estela);stroke-width:7;stroke-linecap:round"/><circle r="8" style="fill:var(--aire)"/>').join('') + '</g>',
+      bind(g) { list.forEach((p, i) => { p.tr = g.children[2 * i]; p.dot = g.children[2 * i + 1]; }); },
+      render(t) {
+        for (const p of list) {
+          const th = p.th0 + p.w * t, b = th - Math.sign(p.w) * 0.55, R = p.r * L;
+          const x = cx + R * Math.cos(th), y = cy - R * Math.sin(th), xb = cx + R * Math.cos(b), yb = cy - R * Math.sin(b);
+          p.tr.setAttribute('d', 'M' + xb.toFixed(1) + ' ' + yb.toFixed(1) + 'A' + R.toFixed(1) + ' ' + R.toFixed(1) + ' 0 0 ' + (p.w > 0 ? 0 : 1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1));
+          p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
+        }
+      },
+    };
+  },
+});
+kit.scene('titulo', {
+  init(kit) {
+    this.gb = W.giro(kit, 'titulo-airb', W.OB, 560, 700, 130, [0.95, 1.45, 1.95, 2.35], 6, 2.2, 3);
+    this.ga = W.giro(kit, 'titulo-aira', W.OA, 1360, 700, 330, [0.32, 0.52, 0.72, 0.92], 6, 2.9, 7);
+    kit.stage.append(kit.h('<div class="ground">' +
+      '<div class="titulo-cam" style="position:absolute;inset:0"><svg class="art titulo-mapa" viewBox="0 0 1920 1080">' + W.isobaras('titulo-isob', 560, 700, 130, [0.6, 1.2, 1.8, 2.4]) + W.isobaras('titulo-isoa', 1360, 700, 330, [0.2, 0.4, 0.6, 0.8, 1.0]) + this.gb.markup + this.ga.markup + '</svg>' +
+      '<div class="letra titulo-b" style="left:560px;top:700px">B</div><div class="letra titulo-a" style="left:1360px;top:700px">A</div></div>' +
+      '<div class="words titulo-words" style="left:110px;top:70px;width:1700px"><h1 class="line big">Borrasca y anticiclón</h1><p class="sub titulo-sub">Cómo la fuerza de Coriolis hace girar el viento, en el hemisferio norte</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.gb.bind(q('.titulo-airb')); this.ga.bind(q('.titulo-aira'));
+    Object.assign(this, { cam: q('.titulo-cam'), line: q('.big'), sub: q('.titulo-sub'), lb: q('.titulo-b'), la: q('.titulo-a') });
+  },
+  render(t) {
+    const push = eio(seg(t, 0, 3.5));
+    this.cam.style.transformOrigin = '960px 700px';
+    this.cam.style.transform = 'scale(' + lerp(1.0, 1.025, push) + ')';
+    this.gb.render(t + 4); this.ga.render(t + 4);
+    TextFx.fadeFromRight(this.line, t, -0.6);
+    this.sub.style.opacity = eo(seg(t, 0.35, 0.95));
+    this.sub.style.transform = 'translateY(' + lerp(16, 0, eo(seg(t, 0.35, 0.95))) + 'px)';
+    const s = 1 + 0.012 * Math.sin(2 * Math.PI * t / 3);
+    this.lb.style.transform = this.la.style.transform = 'scale(' + s.toFixed(4) + ')';
+  },
+});
+})(kitDe('titulo'));
+
+(function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+const RC = { cx: 1150, cy: 560, L: 185 };
+kit.scene('recto', {
+  init(kit) {
+    this.o = { sg: -1, A: 1, f: 0, r0: 2.4, angs: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * Math.PI / 4), T: 6, dt: 0.02 };
+    this.tr = W.sim(this.o);
+    const t0 = this.tr[0]; let ic = 0; while (ic < t0.length / 4 - 1 && Math.hypot(t0[4 * ic], t0[4 * ic + 1]) > 0.22) ic++;
+    this.tauC = ic * this.o.dt;
+    const { cx, cy, L } = RC, gr = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (k + 0.5) * Math.PI / 4);
+    this.gp = gr.map((a) => ({ a }));
+    kit.stage.append(kit.h('<div class="ground"><div class="recto-cam" style="position:absolute;inset:0">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.isobaras('recto-iso', cx, cy, L, [0.6, 1.2, 1.8, 2.4]) +
+        '<g class="recto-gp">' + gr.map((a, i) => W.flecha('recto-gp' + i, 'var(--gradp)', 7)).join('') + '</g>' +
+        '<g class="recto-aire">' + this.tr.map(() => '<polyline style="fill:none;stroke:var(--estela);stroke-width:6;stroke-linecap:round;stroke-linejoin:round"/><circle r="11" style="fill:var(--aire);stroke:var(--ground);stroke-width:3"/>').join('') + '</g></svg>' +
+      '<div class="letra" style="left:' + cx + 'px;top:' + cy + 'px">B</div>' +
+      '<div class="m recto-lgp" style="position:absolute;left:' + (cx + 2.4 * L * Math.cos(gr[0]) + 18) + 'px;top:' + (cy - 2.4 * L * Math.sin(gr[0]) - 78) + 'px;font-size:44px;color:var(--gradp)">−∇P</div></div>' +
+      W.hemi('recto-hemi') + W.ley('recto-ley', [['var(--gradp)', '<span class="m">−∇P</span>  gradiente de presión']]) +
+      '<div class="words recto-words" style="left:110px;top:84px;width:600px"><h2 class="line">La presión empuja el aire hacia la borrasca</h2><p class="sub recto-sub">Si la Tierra no girase, iría recto al centro</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), ga = q('.recto-aire');
+    this.gp.forEach((g, i) => { g.el = q('.recto-gp' + i); });
+    this.par = this.tr.map((tr, i) => ({ tr, line: ga.children[2 * i], dot: ga.children[2 * i + 1] }));
+    Object.assign(this, { cam: q('.recto-cam'), line: q('.recto-words .line'), sub: q('.recto-sub'), lgp: q('.recto-lgp'), hemi: q('.recto-hemi'), ley: q('.recto-ley') });
+  },
+  render(t) {
+    const { cx, cy, L } = RC;
+    this.cam.style.transformOrigin = cx + 'px ' + cy + 'px';
+    this.cam.style.transform = 'scale(' + lerp(1.0, 1.02, eio(seg(t, 0, 5))) + ')';
+    const g = eo(seg(t, 0.15, 0.9)), len = 105 * g;
+    this.gp.forEach((p, i) => {
+      const x0 = cx + 2.4 * L * Math.cos(p.a), y0 = cy - 2.4 * L * Math.sin(p.a);
+      W.pon(p.el, x0, y0, x0 - len * Math.cos(p.a), y0 + len * Math.sin(p.a), Math.min(1, g * 1.4));
+    });
+    this.lgp.style.opacity = eo(seg(t, 0.6, 1.1));
+    this.ley.style.opacity = eo(seg(t, 0.4, 1.0));
+    this.hemi.style.opacity = eo(seg(t, 0.2, 0.8));
+    const tau = Math.max(0, t - 1.2) * this.tauC / 3.2;
+    for (const p of this.par) {
+      const s = W.at(p.tr, this.o.dt, Math.min(tau, this.tauC)), x = cx + L * s[0], y = cy - L * s[1];
+      p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
+      p.dot.style.opacity = 1 - eo(seg(t, 4.3, 4.8));
+      p.line.setAttribute('points', W.estela(p.tr, this.o.dt, Math.min(tau, this.tauC), cx, cy, L, 3));
+      p.line.style.opacity = 0.9 - 0.4 * eo(seg(t, 4.3, 4.9));
+    }
+    TextFx.fadeFromRight(this.line, t, 0.2);
+    this.sub.style.opacity = eo(seg(t, 1.6, 2.1));
+    this.sub.style.transform = 'translateY(' + lerp(14, 0, eo(seg(t, 1.6, 2.1))) + 'px)';
+  },
+});
+})(kitDe('recto'));
+
+(function (kit) {
+const { seg, eo, ei, eio, lerp, TextFx } = kit;
+const RB = { cx: 1150, cy: 560, L: 185, KA: 300, KV: 190, rate: 2.2, t0: 0.6 };
+kit.scene('borrasca', {
+  init(kit) {
+    this.o = { sg: -1, A: 1, f: 0.6, r0: 2.4, angs: [4, 0, 1, 2, 3, 5, 6, 7].map((k) => k * Math.PI / 4), T: 22, dt: 0.02, lam: 1.0, t1: 3, t2: 9 };
+    this.tr = W.sim(this.o);
+    const { cx, cy, L } = RB, R1 = 1.15 * L;
+    const arco = (a) => { const a0 = a - 0.62, a1 = a + 0.62, x0 = cx + R1 * Math.cos(a0), y0 = cy - R1 * Math.sin(a0), x1 = cx + R1 * Math.cos(a1), y1 = cy - R1 * Math.sin(a1);
+      const ux = -Math.sin(a1), uy = -Math.cos(a1), bx = x1 - ux * 22, by = y1 - uy * 22;
+      return '<g class="borrasca-arco"><path pathLength="1" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + R1 + ' ' + R1 + ' 0 0 0 ' + (x1 - ux * 12).toFixed(1) + ' ' + (y1 - uy * 12).toFixed(1) + '" style="fill:none;stroke:var(--main);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 1"/>' +
+        '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + (bx - uy * 11).toFixed(1) + ' ' + (by + ux * 11).toFixed(1) + 'L' + (bx + uy * 11).toFixed(1) + ' ' + (by - ux * 11).toFixed(1) + 'Z" style="fill:var(--main)"/></g>'; };
+    kit.stage.append(kit.h('<div class="ground"><div class="borrasca-cam" style="position:absolute;inset:0">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.isobaras('borrasca-iso', cx, cy, L, [0.6, 1.2, 1.8, 2.4]) +
+        '<path class="borrasca-recto" d="M' + (cx - 2.4 * L) + ' ' + cy + 'H' + (cx - 60) + '" style="fill:none;stroke:var(--tenue);stroke-width:4;stroke-dasharray:4 14;stroke-linecap:round"/>' +
+        '<g class="borrasca-arcos">' + [Math.PI / 2, Math.PI / 2 + 2.094, Math.PI / 2 + 4.189].map(arco).join('') + '</g>' +
+        '<g class="borrasca-aire">' + this.tr.map((x, i) => '<polyline style="fill:none;stroke:' + (i ? 'var(--estela)' : 'var(--aire)') + ';stroke-width:' + (i ? 6 : 7) + ';stroke-linecap:round;stroke-linejoin:round"/>').join('') +
+          this.tr.map((x, i) => '<circle r="' + (i ? 11 : 15) + '" style="fill:var(--aire);stroke:var(--ground);stroke-width:' + (i ? 3 : 4) + '"/>').join('') + '</g>' +
+        W.flecha('borrasca-fp', 'var(--gradp)', 8) + W.flecha('borrasca-fc', 'var(--cor)', 8) + W.flecha('borrasca-fv', 'var(--accent)', 8) + '</svg>' +
+      '<div class="letra" style="left:' + cx + 'px;top:' + cy + 'px">B</div></div>' +
+      W.hemi('borrasca-hemi') + W.ley('borrasca-ley', [['var(--gradp)', '<span class="m">−∇P</span>  gradiente de presión'], ['var(--cor)', '<span class="m">F</span><sub>IC</sub>  Coriolis'], ['var(--accent)', '<span class="m">v</span>  velocidad']]) +
+      '<div class="words borrasca-w1" style="left:110px;top:84px;width:600px"><h2 class="line borrasca-l1">Coriolis lo desvía hacia la derecha</h2><p class="sub borrasca-s1"><span class="m">F</span><sub>IC</sub> = −2<span class="m">m</span> <span class="m">ω</span>∧<span class="m">v</span>, perpendicular a <span class="m">v</span></p></div>' +
+      '<div class="words borrasca-w2" style="left:110px;top:84px;width:600px"><h2 class="line borrasca-l2">Borrasca: giro antihorario</h2><p class="sub borrasca-s2"><span class="m">−∇P</span> hacia dentro gana a <span class="m">F</span><sub>IC</sub> hacia fuera</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), ga = q('.borrasca-aire'), n = this.tr.length;
+    this.par = this.tr.map((tr, i) => ({ tr, line: ga.children[i], dot: ga.children[n + i] }));
+    this.arcos = [...q('.borrasca-arcos').children];
+    Object.assign(this, { cam: q('.borrasca-cam'), fp: q('.borrasca-fp'), fc: q('.borrasca-fc'), fv: q('.borrasca-fv'), recto: q('.borrasca-recto'),
+      w1: q('.borrasca-w1'), l1: q('.borrasca-l1'), s1: q('.borrasca-s1'), w2: q('.borrasca-w2'), l2: q('.borrasca-l2'), s2: q('.borrasca-s2') });
+  },
+  render(t) {
+    const { cx, cy, L, KA, KV, rate, t0 } = RB;
+    this.cam.style.transformOrigin = cx + 'px ' + cy + 'px';
+    this.cam.style.transform = 'scale(' + lerp(1.02, 1.05, eio(seg(t, 0, 10))) + ')';
+    const tau = Math.max(0, t - t0) * rate;
+    this.par.forEach((p, i) => {
+      const s = W.at(p.tr, this.o.dt, tau), x = cx + L * s[0], y = cy - L * s[1];
+      p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
+      p.line.setAttribute('points', W.estela(p.tr, this.o.dt, tau, cx, cy, L, 2, i ? tau - 7 : 0));   // las demás, solo su último tramo
+      p.line.style.opacity = i ? 0.75 : 0.65;
+    });
+    this.recto.style.opacity = 0.9 * (1 - eo(seg(t, 4.6, 5.6)));
+    const s = W.at(this.par[0].tr, this.o.dt, tau), F = W.fuerzas(this.o, s), x = cx + L * s[0], y = cy - L * s[1], on = eo(seg(t, 0.5, 1.0));
+    W.pon(this.fp, x, y, x + KA * F.p[0], y - KA * F.p[1], on);
+    W.pon(this.fc, x, y, x + KA * F.c[0], y - KA * F.c[1], on);
+    W.pon(this.fv, x, y, x + KV * s[2], y - KV * s[3], on);
+    this.arcos.forEach((g, i) => { const d = eio(seg(t, 5.4 + 0.25 * i, 6.4 + 0.25 * i)); g.children[0].style.strokeDashoffset = (1 - d).toFixed(3); g.children[1].style.opacity = d > 0.95 ? 1 : 0; g.style.opacity = 0.85; });
+    TextFx.fadeFromRight(this.l1, t, 0.15);
+    this.s1.style.opacity = eo(seg(t, 0.9, 1.4)) * (1 - ei(seg(t, 4.2, 4.6)));
+    this.w1.style.opacity = 1 - ei(seg(t, 4.2, 4.6));
+    this.w2.style.opacity = eo(seg(t, 4.55, 4.7));
+    TextFx.fadeFromRight(this.l2, t, 4.6);
+    this.s2.style.opacity = eo(seg(t, 5.4, 5.9));
+    this.s2.style.transform = 'translateY(' + lerp(14, 0, eo(seg(t, 5.4, 5.9))) + 'px)';
+  },
+});
+})(kitDe('borrasca'));
+
+(function (kit) {
+const { seg, eo, ei, eio, lerp, TextFx } = kit;
+const RA = { cx: 1150, cy: 560, L: 420, KA: 1800, KV: 900, rate: 2.8, t0: 0.4 };
+kit.scene('anticiclon', {
+  init(kit) {
+    this.o = { sg: 1, A: 0.085, f: 0.6, r0: 0.3, angs: [4, 0, 1, 2, 3, 5, 6, 7].map((k) => k * Math.PI / 4), T: 22, dt: 0.02, lam: 1.0, t1: 3, t2: 9 };
+    this.tr = W.sim(this.o);
+    const { cx, cy, L } = RA, R1 = 0.86 * L;
+    const arco = (a) => { const a0 = a + 0.5, a1 = a - 0.5, x0 = cx + R1 * Math.cos(a0), y0 = cy - R1 * Math.sin(a0), x1 = cx + R1 * Math.cos(a1), y1 = cy - R1 * Math.sin(a1);
+      const ux = Math.sin(a1), uy = Math.cos(a1), bx = x1 - ux * 22, by = y1 - uy * 22;
+      return '<g class="anticiclon-arco"><path pathLength="1" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + R1 + ' ' + R1 + ' 0 0 1 ' + (x1 - ux * 12).toFixed(1) + ' ' + (y1 - uy * 12).toFixed(1) + '" style="fill:none;stroke:var(--main);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 1"/>' +
+        '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + (bx - uy * 11).toFixed(1) + ' ' + (by + ux * 11).toFixed(1) + 'L' + (bx + uy * 11).toFixed(1) + ' ' + (by - ux * 11).toFixed(1) + 'Z" style="fill:var(--main)"/></g>'; };
+    kit.stage.append(kit.h('<div class="ground"><div class="anticiclon-cam" style="position:absolute;inset:0">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.isobaras('anticiclon-iso', cx, cy, L, [0.2, 0.4, 0.6, 0.8, 1.0]) +
+        '<g class="anticiclon-arcos">' + [Math.PI / 2, Math.PI / 2 + 2.094, Math.PI / 2 + 4.189].map(arco).join('') + '</g>' +
+        '<g class="anticiclon-aire">' + this.tr.map((x, i) => '<polyline style="fill:none;stroke:' + (i ? 'var(--estela)' : 'var(--aire)') + ';stroke-width:' + (i ? 6 : 7) + ';stroke-linecap:round;stroke-linejoin:round"/>').join('') +
+          this.tr.map((x, i) => '<circle r="' + (i ? 11 : 15) + '" style="fill:var(--aire);stroke:var(--ground);stroke-width:' + (i ? 3 : 4) + '"/>').join('') + '</g>' +
+        W.flecha('anticiclon-fp', 'var(--gradp)', 8) + W.flecha('anticiclon-fc', 'var(--cor)', 8) + W.flecha('anticiclon-fv', 'var(--accent)', 8) + '</svg>' +
+      '<div class="letra" style="left:' + cx + 'px;top:' + cy + 'px">A</div></div>' +
+      W.hemi('anticiclon-hemi') + W.ley('anticiclon-ley', [['var(--gradp)', '<span class="m">−∇P</span>  gradiente de presión'], ['var(--cor)', '<span class="m">F</span><sub>IC</sub>  Coriolis'], ['var(--accent)', '<span class="m">v</span>  velocidad']]) +
+      '<div class="words anticiclon-w1" style="left:110px;top:84px;width:600px"><h2 class="line anticiclon-l1">Del anticiclón sale aire</h2><p class="sub anticiclon-s1">y Coriolis lo desvía a la derecha</p></div>' +
+      '<div class="words anticiclon-w2" style="left:110px;top:84px;width:600px"><h2 class="line anticiclon-l2">Anticiclón: giro horario</h2><p class="sub anticiclon-s2"><span class="m">F</span><sub>IC</sub> hacia dentro gana a <span class="m">−∇P</span> hacia fuera</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s), ga = q('.anticiclon-aire'), n = this.tr.length;
+    this.par = this.tr.map((tr, i) => ({ tr, line: ga.children[i], dot: ga.children[n + i] }));
+    this.arcos = [...q('.anticiclon-arcos').children];
+    Object.assign(this, { cam: q('.anticiclon-cam'), fp: q('.anticiclon-fp'), fc: q('.anticiclon-fc'), fv: q('.anticiclon-fv'),
+      w1: q('.anticiclon-w1'), l1: q('.anticiclon-l1'), s1: q('.anticiclon-s1'), w2: q('.anticiclon-w2'), l2: q('.anticiclon-l2'), s2: q('.anticiclon-s2') });
+  },
+  render(t) {
+    const { cx, cy, L, KA, KV, rate, t0 } = RA;
+    this.cam.style.transformOrigin = cx + 'px ' + cy + 'px';
+    this.cam.style.transform = 'scale(' + lerp(1.0, 1.03, eio(seg(t, 0, 8))) + ')';
+    const tau = Math.max(0, t - t0) * rate;
+    this.par.forEach((p, i) => {
+      const s = W.at(p.tr, this.o.dt, tau), x = cx + L * s[0], y = cy - L * s[1];
+      p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1));
+      p.line.setAttribute('points', W.estela(p.tr, this.o.dt, tau, cx, cy, L, 2));
+      p.line.style.opacity = i ? 0.75 : 0.65;
+    });
+    const s = W.at(this.par[0].tr, this.o.dt, tau), F = W.fuerzas(this.o, s), x = cx + L * s[0], y = cy - L * s[1], on = eo(seg(t, 0.4, 0.9));
+    W.pon(this.fp, x, y, x + KA * F.p[0], y - KA * F.p[1], on);
+    W.pon(this.fc, x, y, x + KA * F.c[0], y - KA * F.c[1], on);
+    W.pon(this.fv, x, y, x + KV * s[2], y - KV * s[3], on);
+    this.arcos.forEach((g, i) => { const d = eio(seg(t, 4.6 + 0.25 * i, 5.6 + 0.25 * i)); g.children[0].style.strokeDashoffset = (1 - d).toFixed(3); g.children[1].style.opacity = d > 0.95 ? 1 : 0; g.style.opacity = 0.85; });
+    TextFx.fadeFromRight(this.l1, t, 0.15);
+    this.s1.style.opacity = eo(seg(t, 0.8, 1.3)) * (1 - ei(seg(t, 3.7, 4.1)));
+    this.w1.style.opacity = 1 - ei(seg(t, 3.7, 4.1));
+    this.w2.style.opacity = eo(seg(t, 4.05, 4.2));
+    TextFx.fadeFromRight(this.l2, t, 4.1);
+    this.s2.style.opacity = eo(seg(t, 4.7, 5.2));
+    this.s2.style.transform = 'translateY(' + lerp(14, 0, eo(seg(t, 4.7, 5.2))) + 'px)';
+  },
+});
+})(kitDe('anticiclon'));
+
+(function (kit) {
+const { seg, eo, eob, eio, lerp, TextFx } = kit;
+kit.scene('resumen', {
+  init(kit) {
+    this.gb = W.giro(kit, 'resumen-airb', W.OB, 560, 640, 115, [0.95, 1.45, 1.95, 2.35], 6, 2.2, 3);
+    this.ga = W.giro(kit, 'resumen-aira', W.OA, 1360, 640, 290, [0.32, 0.52, 0.72, 0.92], 6, 2.9, 7);
+    kit.stage.append(kit.h('<div class="ground"><div class="resumen-cam" style="position:absolute;inset:0">' +
+      '<svg class="art" viewBox="0 0 1920 1080">' + W.isobaras('resumen-isob', 560, 640, 115, [0.6, 1.2, 1.8, 2.4]) + W.isobaras('resumen-isoa', 1360, 640, 290, [0.2, 0.4, 0.6, 0.8, 1.0]) + this.gb.markup + this.ga.markup + '</svg>' +
+      '<div class="letra" style="left:560px;top:640px">B</div><div class="letra" style="left:1360px;top:640px">A</div></div>' +
+      '<div class="tag resumen-tb" style="left:560px;top:940px">Borrasca<small>giro antihorario</small></div>' +
+      '<div class="tag resumen-ta" style="left:1360px;top:940px">Anticiclón<small>giro horario</small></div>' +
+      '<div class="words resumen-words" style="left:110px;top:64px;width:1100px"><h2 class="line resumen-l">Hemisferio norte</h2><p class="sub resumen-s">En el hemisferio sur, al revés</p></div></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.gb.bind(q('.resumen-airb')); this.ga.bind(q('.resumen-aira'));
+    Object.assign(this, { cam: q('.resumen-cam'), l: q('.resumen-l'), s: q('.resumen-s'), tb: q('.resumen-tb'), ta: q('.resumen-ta') });
+  },
+  render(t) {
+    this.cam.style.transformOrigin = '960px 640px';
+    this.cam.style.transform = 'scale(' + lerp(1.0, 1.02, eio(seg(t, 0, 3.5))) + ')';
+    this.gb.render(t + 12); this.ga.render(t + 12);
+    TextFx.fadeFromRight(this.l, t, -0.1);
+    this.s.style.opacity = eo(seg(t, 0.9, 1.4));
+    this.s.style.transform = 'translateY(' + lerp(14, 0, eo(seg(t, 0.9, 1.4))) + 'px)';
+    [[this.tb, 0.2], [this.ta, 0.45]].forEach(([el, a]) => { const k = seg(t, a, a + 0.6); el.style.opacity = eo(k); el.style.transform = 'translateY(' + lerp(18, 0, eob(k, 1.5)) + 'px)'; });
+  },
+});
+})(kitDe('resumen'));
+
+/* =====================================================================================
+   3. Reproductor
+   ===================================================================================== */
+ESCENAS.forEach(e => e.def.init.call(e.def, Object.assign({}, BASE, { stage: e.cont, dur: e.dur, start: e.start })));
+const UI = { T: 0, jugando: false, parar: false };
+const $ = id => document.getElementById(id);
+function escenaEn(T) { for (let i = ESCENAS.length - 1; i >= 0; i--) if (T >= ESCENAS[i].start - 1e-9) return i; return 0; }
+let actual = -1;
+function dibuja() {
+  const i = escenaEn(Math.min(UI.T, TOTAL - 1e-6)), e = ESCENAS[i];
+  if (i !== actual) { ESCENAS.forEach((x, j) => { x.cont.style.display = j === i ? 'block' : 'none'; }); actual = i; }
+  e.def.render.call(e.def, Math.min(UI.T, TOTAL) - e.start);
+  $('reloj').textContent = (UI.T).toLocaleString('es-ES', {minimumFractionDigits:1, maximumFractionDigits:1}) + ' / ' + TOTAL.toLocaleString('es-ES', {minimumFractionDigits:1}) + ' s';
+  $('barra').value = Math.round(UI.T / TOTAL * 3000);
+  const et = UI.jugando ? '❚❚ Pausa' : (UI.T >= TOTAL - 1e-6 ? '▶ Otra vez' : '▶ Reproducir');
+  if ($('bPlay').textContent !== et) $('bPlay').textContent = et;
+  document.querySelectorAll('[data-esc]').forEach((b, j) => b.classList.toggle('on', j === i));
+}
+function ajusta() {
+  const v = $('visor'), s = Math.min(v.clientWidth / 1920, v.clientHeight / 1080);
+  stage.style.transform = 'translate(' + ((v.clientWidth - 1920 * s) / 2) + 'px,' + ((v.clientHeight - 1080 * s) / 2) + 'px) scale(' + s + ')';
+}
+let tAnt = null;
+function bucle(ts) {
+  if (UI.jugando && tAnt !== null) {
+    const antes = UI.T; UI.T += (ts - tAnt) / 1000;
+    if (UI.parar) { const b = ESCENAS.map(e => e.start + e.dur).find(b => antes < b - 1e-6 && UI.T >= b - 1e-6 && b < TOTAL); if (b !== undefined) { UI.T = b - 0.02; UI.jugando = false; } }
+    if (UI.T >= TOTAL) { UI.T = TOTAL; UI.jugando = false; }
+  }
+  tAnt = ts; dibuja(); requestAnimationFrame(bucle);
+}
+ESCENAS.forEach((e, j) => { const b = document.createElement('button'); b.dataset.esc = j; b.textContent = (j + 1) + '. ' + e.name;
+  b.onclick = () => { UI.T = e.start + (j ? 0.001 : 0); UI.jugando = true; }; $('grupoEsc').append(b); });
+$('bPlay').onclick = () => { if (UI.T >= TOTAL - 1e-6) UI.T = 0; else if (UI.parar && !UI.jugando) { const e = ESCENAS[escenaEn(UI.T)]; if (UI.T >= e.start + e.dur - 0.05) UI.T = e.start + e.dur + 0.001; } UI.jugando = !UI.jugando; };
+$('bReset').onclick = () => { UI.T = 0; UI.jugando = false; };
+$('bParar').onclick = () => { UI.parar = !UI.parar; $('bParar').classList.toggle('on', UI.parar); };
+$('barra').oninput = e => { UI.T = (+e.target.value) / 3000 * TOTAL; UI.jugando = false; };
+$('bFull').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (err) {} };
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'BUTTON' && ev.key === ' ') ev.target.blur();
+  const k = ev.key.toLowerCase();
+  if (k === ' ') { ev.preventDefault(); $('bPlay').click(); }
+  else if (k === 'r') $('bReset').click();
+  else if (k === 'p') $('bParar').click();
+  else if (k === 'f') $('bFull').click();
+  else if (k === 'arrowright') { UI.jugando = false; UI.T = Math.min(TOTAL, UI.T + 0.5); }
+  else if (k === 'arrowleft') { UI.jugando = false; UI.T = Math.max(0, UI.T - 0.5); }
+  else if (/^[1-5]$/.test(k)) document.querySelectorAll('[data-esc]')[+k - 1].click();
+});
+window.addEventListener('resize', ajusta);
+ajusta(); requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

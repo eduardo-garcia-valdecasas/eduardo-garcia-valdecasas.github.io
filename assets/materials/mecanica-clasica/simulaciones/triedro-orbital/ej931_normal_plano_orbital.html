@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejemplo 9.3.1 · Movimiento normal al plano orbital — Mecánica Clásica</title>
+<style>
+/* =====================================================================================
+   PLANTILLA COMÚN — Simulaciones del movimiento relativo al triedro orbital (apuntes §9.3)
+   ETSIAE · Mecánica Clásica · Grupo T5.  Página autónoma: sin internet, sin librerías.
+   Colores: los del convenio de las diapositivas y de las figuras de la nota S8.
+   Ejemplo 9.3.1: vista relativa en el plano xz; vista desde fuera en perspectiva (3D).
+   ===================================================================================== */
+:root{
+  --azul: rgb(30,80,180);      /* cuerpos, órbitas, caso 1 */
+  --azul-osc: rgb(21,56,126);  /* puntos materiales (nave) */
+  --violeta: rgb(125,60,170);  /* caso 2 */
+  --rojo: rgb(196,30,30);      /* fuerzas de inercia */
+  --verde: rgb(0,135,60);      /* fuerzas dadas (gravedad) */
+  --naranja: rgb(215,115,0);   /* cinemática, ejes de S2 */
+  --gris: rgb(95,95,95);       /* S1, auxiliares, notas */
+  --upm: rgb(0,51,102);        /* azul institucional */
+  --tierra: rgb(221,229,244);  /* relleno de la Tierra (azul aclarado) */
+  --fondo-barra: #f3f5f9;
+  --base: clamp(14px, 1.05vw, 26px);
+}
+*{ box-sizing: border-box; }
+html,body{ margin:0; height:100%; background:#fff; color:#161616;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: var(--base); }
+body{ display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+/* ---------- cabecera ---------- */
+header{ display:flex; align-items:baseline; gap:1.2em; padding:.45em 1.1em .35em;
+  border-bottom: 2px solid var(--upm); }
+header .titulo{ color:var(--upm); font-weight:700; font-size:1.55em; white-space:nowrap; }
+header .titulo .num{ font-weight:400; color:var(--gris); margin-right:.45em; }
+header .curso{ margin-left:auto; color:var(--gris); font-size:.85em; white-space:nowrap;
+  min-width:0; overflow:hidden; text-overflow:ellipsis; }
+header nav{ white-space:nowrap; }
+header nav a{ color:var(--upm); text-decoration:none; font-size:.9em; margin-left:.9em; white-space:nowrap; }
+header nav a:hover{ text-decoration:underline; }
+
+/* ---------- paneles ---------- */
+main{ flex:1 1 auto; display:grid; grid-template-columns: 1fr 1fr; gap:.6em; padding:.5em .8em .2em; min-height:0; }
+.panel{ position:relative; display:flex; flex-direction:column; min-height:0; min-width:0; border:1px solid #d8dde6; border-radius:6px; }
+.panel h2{ margin:0; padding:.3em .6em .2em; font-size:1.05em; font-weight:600; color:var(--upm);
+  display:flex; align-items:center; gap:.6em; white-space:nowrap; min-width:0; }
+.panel h2 small{ font-weight:400; color:var(--gris); font-size:.85em; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.panel h2 .nota{ margin-left:auto; font-weight:400; font-size:.8em; color:var(--naranja); white-space:nowrap; }
+.panel h2 .nota + .der{ margin-left:.6em; }
+.panel h2 .der{ margin-left:auto; display:flex; gap:.3em; }
+.panel canvas{ flex:1 1 auto; width:100%; min-height:0; display:block; }
+#cAbs{ cursor:grab; touch-action:none; }
+#cAbs.arrastrando{ cursor:grabbing; }
+.panel .flotante{ position:absolute; left:.6em; top:2.6em; }
+
+/* ---------- franja de explicación ---------- */
+#info{ display:grid; grid-template-columns: 1fr 1.1fr 1.5fr; gap:1.2em; padding:.35em 1.1em .4em;
+  border-top:1px solid #d8dde6; font-size:.95em; line-height:1.35; }
+#info.oculto{ display:none; }
+#info h3{ margin:0 0 .15em; font-size:.85em; text-transform:uppercase; letter-spacing:.04em; color:var(--gris); font-weight:600; }
+#info p{ margin:.1em 0; }
+#info ul{ margin:.1em 0; padding-left:1.1em; }
+#info li{ margin:.05em 0; }
+math{ font-size:1.08em; }
+.c1{ color:var(--azul); } .c2{ color:var(--violeta); } .cr{ color:var(--rojo); } .cv{ color:var(--verde); } .cn{ color:var(--naranja); }
+
+/* ---------- barra de controles ---------- */
+footer{ display:flex; flex-wrap:wrap; align-items:center; gap:.45em .9em; padding:.4em 1.1em .5em;
+  background:var(--fondo-barra); border-top:1px solid #d8dde6; }
+button{ font:inherit; font-size:.92em; padding:.28em .7em; border:1px solid #b9c2d0; border-radius:5px;
+  background:#fff; color:#1c2a3a; cursor:pointer; white-space:nowrap; }
+button:hover{ border-color:var(--upm); }
+button.on{ background:var(--upm); color:#fff; border-color:var(--upm); }
+button.principal{ width:8.4em; font-weight:600; text-align:left; }
+.grupo{ display:flex; align-items:center; gap:.3em; }
+.grupo > span.et{ color:var(--gris); font-size:.88em; margin-right:.15em; }
+.muestra{ display:inline-block; width:.8em; height:.8em; border-radius:50%; margin-right:.35em; vertical-align:-.05em; }
+#reloj{ margin-left:auto; font-variant-numeric: tabular-nums; font-size:1.15em; color:var(--upm); font-weight:600; white-space:nowrap; }
+#reloj small{ color:var(--gris); font-weight:400; font-size:.8em; margin-left:.4em; }
+input[type=range]{ width:9em; accent-color: var(--upm); }
+.valor{ font-variant-numeric: tabular-nums; min-width:5.2em; display:inline-block; }
+.ayuda{ color:var(--gris); font-size:.78em; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titulo"><span class="num">Ejemplo 9.3.1</span>Movimiento normal al plano orbital</div>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a href="ej932_orbitas_circulares.html">9.3.2 →</a>
+  </nav>
+  <div class="curso">ETSIAE · Mecánica Clásica · Dinámica relativa (apuntes §9.3)</div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Vista desde la nave <small>triedro orbital S<sub>2</sub> · <i>y</i> hacia fuera</small>
+      <span class="der"><button id="bMuelle" class="on" title="Muelle entre O y M (tecla M)">Muelle</button></span></h2>
+    <canvas id="cRel"></canvas>
+  </section>
+  <section class="panel" id="panelAbs">
+    <h2>Vista desde fuera <small>ejes inerciales S<sub>1</sub></small>
+      <span class="der"><button id="bAmp" class="on" title="Inclinación ampliada (tecla A)">Ampliada</button><button id="bReal" title="Escala real (tecla A)">Escala real</button></span></h2>
+    <canvas id="cAbs" title="Arrastre con el ratón para girar la vista"></canvas>
+    <button id="bVista" class="flotante" hidden title="Volver a la vista inicial">⟲ Vista inicial</button>
+  </section>
+</main>
+
+<!-- ===================== EXPLICACIÓN ===================== -->
+<section id="info">
+  <div>
+    <h3>Condiciones iniciales</h3>
+    <p>Soltada en reposo relativo en el eje <i>z</i>:
+      <math><msub><mi>z</mi><mn>0</mn></msub><mo>=</mo><mn id="vz0">1</mn><mtext id="uz0">&#8239;km</mtext></math>; las demás, nulas.</p>
+    <p class="c2">Lanzada desde <i>O</i>: <math><msub><mover><mi>z</mi><mo>˙</mo></mover><mn>0</mn></msub><mo>=</mo><mi>ω</mi><mo lspace="0" rspace="0" stretchy="false">|</mo><msub><mi>z</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">|</mo><mo>=</mo><mn id="vzp0">1,13</mn><mtext>&#8239;m/s</mtext></math></p>
+  </div>
+  <div>
+    <h3>Clohessy-Wiltshire</h3>
+    <p><math><mi>z</mi><mo>=</mo><msub><mi>z</mi><mn>0</mn></msub><mi>cos</mi><mo>&#x2061;</mo><mi>ω</mi><mi>t</mi><mo>,</mo><mspace width=".8em"/>
+       <mi>x</mi><mo>=</mo><mi>y</mi><mo>=</mo><mn>0</mn></math>
+       <span class="c2">&#8195;<math><mi>z</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mover><mi>z</mi><mo>˙</mo></mover><mn>0</mn></msub><mo lspace="0" rspace="0">/</mo><mi>ω</mi><mo stretchy="false">)</mo><mspace width=".15em"/><mi>sin</mi><mo>&#x2061;</mo><mi>ω</mi><mi>t</mi></math></span></p>
+    <p>Desde la nave parece unida a ella por un muelle: oscila por el eje <i>z</i> con el periodo de la órbita.</p>
+  </div>
+  <div>
+    <h3>Qué se ve</h3>
+    <ul>
+      <li>Desde fuera: otra órbita circular, de igual radio, en un plano inclinado
+        <span style="white-space:nowrap"><math><mi>i</mi><mo>≃</mo><msub><mi>z</mi><mn>0</mn></msub><mo lspace="0" rspace="0">/</mo><mi>R</mi></math>.</span></li>
+      <li>Los dos planos se cortan (línea de nodos): media vuelta a cada lado.</li>
+      <li>Vuelve a su sitio cada vuelta.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <button id="bPlay" class="principal" title="Espacio">▶ Reproducir</button>
+  <button id="bReset" title="R">⟲ Reiniciar</button>
+  <div class="grupo"><span class="et">Una vuelta en</span>
+    <button data-vel="6">6 s</button><button data-vel="12" class="on">12 s</button><button data-vel="24">24 s</button><button data-vel="48">48 s</button>
+  </div>
+  <div class="grupo" id="grupoCasos"><!-- se rellena con EJ.casos --></div>
+  <div class="grupo"><span class="et">Mostrar</span>
+    <button id="bVel" title="V">Velocidad</button>
+    <button id="bFue" title="G">Fuerzas</button>
+    <button id="bTray" title="T">Trayectoria completa</button>
+    <button id="bCW" title="C">C-W (lineal)</button>
+  </div>
+  <div class="grupo" id="grupoParam"><span class="et" id="etParam">|z₀|</span>
+    <input type="range" id="rParam" min="0" max="1000" step="1"><span class="valor" id="vParam"></span>
+  </div>
+  <button id="bInfo" class="on" title="E">Explicación</button>
+  <button id="bFull" title="F">⛶</button>
+  <div id="reloj">t = 0,00 T<small>0,0 min</small></div>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================================
+   1. DATOS DEL EJEMPLO
+   ===================================================================================== */
+const COL = {
+  azul:'rgb(30,80,180)', azulOsc:'rgb(21,56,126)', violeta:'rgb(125,60,170)', rojo:'rgb(196,30,30)',
+  verde:'rgb(0,135,60)', naranja:'rgb(215,115,0)', gris:'rgb(95,95,95)', upm:'rgb(0,51,102)',
+  tierra:'rgb(221,229,244)', rejilla:'rgb(232,235,241)'
+};
+const EJ = {
+  vueltas: 2,                       // duración de la simulación, en periodos orbitales
+  trayInicial: true,                // «Trayectoria completa» activada al empezar (se ve la órbita entera de M)
+  // Parámetro principal: |z0| (escala logarítmica)
+  param: { etiqueta:'|z₀|', unidad:'m', valor:1000, min:1, max:500e3 },
+  // Casos: condiciones iniciales [x0, y0, z0, vx0, vy0, vz0] (m, m/s) en función del parámetro p.
+  // El caso 2 empieza oculto: en la vista desde la nave recorre el mismo segmento que el caso 1.
+  casos: [
+    { id:'soltado', etiqueta:'Soltada en z₀',  color:COL.azul,    visible:true,  ci: p => [0,0,p, 0,0,0] },     // z = z0 cos ωt
+    { id:'lanzado', etiqueta:'Lanzada con ż₀', color:COL.violeta, visible:false, ci: p => [0,0,0, 0,0,W*p] },   // z = (ż0/ω) sin ωt
+  ],
+  alCambiarParam(p){
+    const l = fmtLong(p).split(' ');
+    document.getElementById('vz0').textContent = l[0];
+    document.getElementById('uz0').textContent = ' ' + l[1];
+    document.getElementById('vzp0').textContent = fmtSig(W*p, 3);
+  },
+};
+
+/* =====================================================================================
+   2. FÍSICA — Estación Espacial: órbita circular de radio R
+   ===================================================================================== */
+const MU = 398600.4418e9;           // m^3/s^2
+const R  = 6778e3;                  // m  (≈ 400 km de altura)
+const W  = Math.sqrt(MU/(R*R*R));   // rad/s  (1,13·10^-3)
+const T  = 2*Math.PI/W;             // s      (92,6 min)
+
+/* Ecuaciones EXACTAS del movimiento relativo al triedro orbital (sin linealizar):
+   r'' = -mu (R+x, y, z)/|EM|^3 + w^2 (R+x, y, 0) + 2w (y', -x', 0)               */
+function deriv(s){
+  const X = R + s[0], Y = s[1], Z = s[2];
+  const r2 = X*X + Y*Y + Z*Z, r = Math.sqrt(r2);
+  const dRr = -(2*R*s[0] + s[0]*s[0] + Y*Y + Z*Z)/(R + r);
+  const k = MU*dRr*(R*R + R*r + r2)/(r2*r*R*R*R);           // = mu/r^3 - w^2
+  return [ s[3], s[4], s[5],
+           -k*X + 2*W*s[4],
+           -k*Y - 2*W*s[3],
+           -(k + W*W)*Z ];
+}
+function rk4(s, h){
+  const k1 = deriv(s);
+  const s2 = s.map((v,i)=>v + .5*h*k1[i]); const k2 = deriv(s2);
+  const s3 = s.map((v,i)=>v + .5*h*k2[i]); const k3 = deriv(s3);
+  const s4 = s.map((v,i)=>v + h*k3[i]);    const k4 = deriv(s4);
+  return s.map((v,i)=>v + h/6*(k1[i] + 2*k2[i] + 2*k3[i] + k4[i]));
+}
+/* Solución de Clohessy-Wiltshire (lineal) */
+function cw(ci, t){
+  const [x0,y0,z0,u0,v0,w0] = ci, c = Math.cos(W*t), s = Math.sin(W*t);
+  const A = 3*x0 + 2*v0/W;
+  return [ 4*x0 + 2*v0/W - A*c + u0/W*s,
+           y0 - 2*u0/W + 2*u0/W*c + 2*A*s - 3*(v0 + 2*W*x0)*t,
+           z0*c + w0/W*s,
+           A*W*s + u0*c,
+           -2*u0*s + 2*A*W*c - 3*(v0 + 2*W*x0),
+           -z0*W*s + w0*c ];
+}
+
+const NPV = 1800;                   // muestras por vuelta
+let datos = [];                     // por caso: {ex: Float64Array[6*N], lin: Float64Array[6*N]}
+let NMUES = 0;
+function calcula(){
+  NMUES = Math.round(NPV*EJ.vueltas) + 1;
+  const h = T/NPV, sub = 4;
+  datos = EJ.casos.map(c => {
+    const ci = c.ci(EJ.param.valor);
+    const ex = new Float64Array(6*NMUES), lin = new Float64Array(6*NMUES);
+    let s = ci.slice();
+    for(let i=0;i<NMUES;i++){
+      for(let j=0;j<6;j++) ex[6*i+j] = s[j];
+      const l = cw(ci, i*h); for(let j=0;j<6;j++) lin[6*i+j] = l[j];
+      for(let j=0;j<sub;j++) s = rk4(s, h/sub);
+    }
+    return {ex, lin, ci};
+  });
+}
+/* Estado interpolado en el tiempo t */
+function estado(arr, t){
+  const f = Math.min(Math.max(t/T*NPV, 0), NMUES-1), i = Math.min(Math.floor(f), NMUES-2), a = f - i;
+  const o = []; for(let j=0;j<6;j++) o.push(arr[6*i+j]*(1-a) + arr[6*(i+1)+j]*a);
+  return o;
+}
+
+/* =====================================================================================
+   3. UTILIDADES DE DIBUJO
+   ===================================================================================== */
+const nf = (v, d) => v.toLocaleString('es-ES', {minimumFractionDigits:d, maximumFractionDigits:d});
+function fmtNum(v){ // número "bonito" con coma decimal
+  const a = Math.abs(v);
+  if(a >= 100) return nf(v,0); if(a >= 10) return nf(v,1).replace(/,0$/,''); return nf(v,2).replace(/,?0+$/,'');
+}
+function fmtLong(m){ // longitud con unidades
+  const a = Math.abs(m);
+  if(a >= 1e4) return nf(m/1e3,0) + ' km';
+  if(a >= 1e3) return nf(m/1e3,1).replace(/,0$/,'') + ' km';
+  if(a >= 10) return nf(m,0) + ' m';
+  return nf(m,1).replace(/,0$/,'') + ' m';
+}
+function fmtSig(v, n){ // n cifras significativas, coma decimal
+  if(v === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(v))), d = Math.max(0, n - 1 - e);
+  return nf(v, d);
+}
+function fmtTick(m, paso){
+  if(m === 0) return '0';
+  if(paso >= 1000) return nf(m/1e3, paso >= 1e4 ? 0 : (paso%1000===0?0:1)) + (m===0?'':' km');
+  return nf(m, paso >= 1 ? 0 : 1) + (m===0?'':' m');
+}
+function pasoBonito(rango, n){
+  const bruto = rango/n, p = Math.pow(10, Math.floor(Math.log10(bruto))), r = bruto/p;
+  return p*(r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10);
+}
+function prepara(cv){
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  return {c, w, h, u: Math.min(w,h)/100};    // u: unidad relativa al tamaño del panel
+}
+function flecha(c, x0, y0, x1, y1, color, lw, cab){
+  const dx = x1-x0, dy = y1-y0, L = Math.hypot(dx,dy); if(L < 1) return;
+  cab = Math.min(cab, .45*L); const ux = dx/L, uy = dy/L;
+  c.strokeStyle = color; c.fillStyle = color; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1 - ux*cab*.8, y1 - uy*cab*.8); c.stroke();
+  c.beginPath(); c.moveTo(x1,y1);
+  c.lineTo(x1 - ux*cab - uy*cab*.42, y1 - uy*cab + ux*cab*.42);
+  c.lineTo(x1 - ux*cab + uy*cab*.42, y1 - uy*cab - ux*cab*.42); c.closePath(); c.fill();
+}
+function texto(c, s, x, y, o={}){
+  c.font = (o.it ? 'italic ' : '') + (o.neg ? '600 ' : '') + (o.tam||16) + 'px ' + (o.serif ? '"Cambria Math", Cambria, "Times New Roman", serif' : '"Segoe UI", Arial, sans-serif');
+  c.textAlign = o.al || 'left'; c.textBaseline = o.bl || 'middle';
+  if(o.lim){ const an = c.measureText(s).width, m = 4, iz = c.textAlign === 'left' ? 0 : c.textAlign === 'right' ? an : an/2;
+             x = Math.min(Math.max(x, m + iz), o.lim - m - an + iz); }
+  if(o.halo !== false){ c.lineWidth = (o.tam||16)*.28; c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineJoin = 'round'; c.strokeText(s, x, y); }
+  c.fillStyle = o.color || '#161616'; c.fillText(s, x, y);
+}
+function punto(c, x, y, r, color, borde){
+  c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.fillStyle = color; c.fill();
+  if(borde){ c.lineWidth = Math.max(1.5, r*.35); c.strokeStyle = '#fff'; c.stroke(); }
+}
+/* Muelle en zigzag entre (x0,y0) y (x1,y1): espiras fijas, se estira y se comprime */
+function muelle(c, x0, y0, x1, y1, amp, color, lw){
+  const dx = x1-x0, dy = y1-y0, L = Math.hypot(dx,dy); if(L < 2*amp) return;
+  const ux = dx/L, uy = dy/L, nx = -uy, ny = ux, n = 9, cabo = Math.min(1.2*amp, .12*L), Lz = L - 2*cabo;
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + ux*cabo, y0 + uy*cabo);
+  for(let k=0;k<2*n;k++){ const f = (k + .5)/(2*n), sgn = (k % 2) ? -1 : 1, a = cabo + f*Lz;
+    c.lineTo(x0 + ux*a + nx*amp*sgn, y0 + uy*a + ny*amp*sgn); }
+  c.lineTo(x1 - ux*cabo, y1 - uy*cabo); c.lineTo(x1, y1);
+  c.strokeStyle = color; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+}
+
+/* =====================================================================================
+   4. ESTADO DE LA INTERFAZ
+   ===================================================================================== */
+const UI = { t:0, jugando:false, segPorVuelta:12, vel:false, fue:false, tray:EJ.trayInicial, cwLin:false,
+             muelle:true, ampliada:true, info:true,
+             visible: EJ.casos.map(c => c.visible !== false) };
+let limitesRel = null, kAmp = 1;
+
+function calculaLimites(){
+  // Vista relativa (plano xz, misma escala): semiancho en z y semialto en x, centrados en O
+  let zmax = 0, xmax = 0, tbmax = 0;
+  datos.forEach((d,ic) => { if(!UI.visible[ic]) return;
+    for(let i=0;i<NMUES;i++){
+      const x = d.ex[6*i], y = d.ex[6*i+1], z = d.ex[6*i+2];
+      zmax = Math.max(zmax, Math.abs(z)); xmax = Math.max(xmax, Math.abs(x));
+      tbmax = Math.max(tbmax, Math.abs(z)/Math.hypot(R + x, y));   // tangente de la latitud de M
+    }});
+  limitesRel = {zmax: 1.1*Math.max(zmax, 1e-9), xmax: 1.1*Math.max(xmax, 1e-9)};
+  // Ampliación de la inclinación en la vista de fuera: 1; 2; 2,5; 5 ·10^n, inclinación dibujada ≲ 23°
+  kAmp = 1;
+  if(tbmax > 0){ const kk = 0.42/tbmax, p = Math.pow(10, Math.floor(Math.log10(kk))), r = kk/p;
+                 kAmp = Math.max(1, p*(r >= 5 ? 5 : r >= 2.5 ? 2.5 : r >= 2 ? 2 : 1)); }
+  calculaAmp();
+}
+
+/* =====================================================================================
+   5. VISTA DESDE LA NAVE  (plano xz: x hacia arriba = cénit; z a la derecha; y sale del papel)
+   ===================================================================================== */
+function dibujaRel(){
+  const {c, w, h, u} = prepara(document.getElementById('cRel'));
+  const L = limitesRel, mI = 12.5*u, mD = 6*u, mA = 7*u, mB = 9*u;    // márgenes (izq. para rótulos)
+  const anchoU = w - mI - mD, altoU = h - mA - mB;
+  const s = Math.min(anchoU/(2*L.zmax), altoU/(2*L.xmax));             // px por metro, igual en los dos ejes
+  const ox = mI + anchoU/2, oy = mA + altoU/2;                          // píxel del origen O
+  const P = (x, z) => [ox + s*z, oy - s*x];
+  const zmn = -(ox - mI)/s, zmx = (w - mD - ox)/s, xmx = (oy - mA)/s, xmn = -(h - mB - oy)/s;
+  // rejilla y marcas (mismo paso en los dos ejes)
+  const tam = Math.max(14, 3.0*u);
+  const paso = pasoBonito(zmx - zmn, Math.max(3, Math.round(anchoU/(19*u))));
+  c.lineWidth = 1; c.strokeStyle = COL.rejilla;
+  for(let j = Math.ceil(zmn/paso); j*paso <= zmx; j++){ const v = j*paso + 0, X = P(0,v)[0];
+    c.beginPath(); c.moveTo(X,mA); c.lineTo(X,h-mB); c.stroke();
+    texto(c, fmtTick(v,paso), X, h - mB + 1.6*u, {tam:tam*.85, color:COL.gris, al:'center', bl:'top', halo:false}); }
+  for(let j = Math.ceil(xmn/paso); j*paso <= xmx; j++){ const v = j*paso + 0, Y = P(v,0)[1];
+    c.beginPath(); c.moveTo(mI,Y); c.lineTo(w-mD,Y); c.stroke();
+    if(j !== 0) texto(c, fmtTick(v,paso), mI - 1.2*u, Y, {tam:tam*.85, color:COL.gris, al:'right', halo:false}); }
+  // ejes del triedro (naranja)
+  const [Ox, Oy] = P(0,0), lwE = Math.max(2, .38*u);
+  flecha(c, Ox, h - mB, Ox, mA - 3*u, COL.naranja, lwE, 2.2*u);
+  flecha(c, mI - 1*u, Oy, w - mD + 2.5*u, Oy, COL.naranja, lwE, 2.2*u);
+  texto(c, 'x', Ox + 1.3*u, mA - 2.6*u, {tam:tam*1.25, it:true, serif:true, color:COL.naranja});
+  texto(c, '(cénit)', Ox + 3.6*u, mA - 2.6*u, {tam:tam*.85, color:COL.naranja});
+  texto(c, 'z', w - mD + 1.4*u, Oy + 2.6*u, {tam:tam*1.25, it:true, serif:true, color:COL.naranja, al:'center'});
+  // Tierra, abajo
+  flecha(c, w - mD - 4*u, h - mB - 9*u, w - mD - 4*u, h - mB - 2.5*u, COL.gris, Math.max(1.5,.28*u), 1.6*u);
+  texto(c, 'Tierra', w - mD - 5.2*u, h - mB - 5*u, {tam:tam*.85, color:COL.gris, al:'right'});
+  // trayectorias
+  const iAct = Math.min(NMUES-1, Math.round(UI.t/T*NPV));
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return; const col = EJ.casos[ic].color;
+    const traza = (arr, hasta) => { c.beginPath();
+      for(let i=0;i<=hasta;i++){ const [X,Y] = P(arr[6*i], arr[6*i+2]); i ? c.lineTo(X,Y) : c.moveTo(X,Y); }
+      c.lineJoin = 'round'; c.stroke(); };
+    if(UI.tray){ c.setLineDash([]); c.lineWidth = Math.max(2,.35*u); c.strokeStyle = col; c.globalAlpha = .25; traza(d.ex, NMUES-1); c.globalAlpha = 1; }
+    if(UI.cwLin){ c.setLineDash([1.6*u, 1.1*u]); c.lineWidth = Math.max(1.5,.3*u); c.strokeStyle = '#000'; traza(d.lin, UI.tray ? NMUES-1 : iAct); c.setLineDash([]); }
+    c.lineWidth = Math.max(2.5,.5*u); c.strokeStyle = col; traza(d.ex, iAct);
+  });
+  // muelles O–M
+  const est = datos.map(d => estado(d.ex, UI.t));
+  if(UI.muelle) datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+    const [X, Y] = P(est[ic][0], est[ic][2]);
+    muelle(c, Ox, Oy, X, Y, 1.15*u, 'rgb(110,110,110)', Math.max(1.5,.26*u)); });
+  // nave O
+  punto(c, Ox, Oy, 1.5*u, COL.azulOsc, true);
+  texto(c, 'O', Ox - 1.4*u, Oy + 3.3*u, {tam:tam*1.15, it:true, serif:true, al:'right'});
+  // fuerzas: notas (Coriolis nula y centrífuga sin componente z)
+  if(UI.fue){
+    texto(c, 'Coriolis nula: v ∥ ω', mI + 1*u, mA + 1.2*u, {tam:tam*.85, color:COL.rojo});
+    texto(c, 'Centrífuga: sin componente z', mI + 1*u, mA + 4.6*u, {tam:tam*.85, color:COL.rojo});
+  }
+  // partículas, velocidad y fuerzas
+  let etiM = [];
+  datos.forEach((d, ic) => { if(!UI.visible[ic]) return; const col = EJ.casos[ic].color;
+    const st = est[ic], [X, Y] = P(st[0], st[2]);
+    if(UI.fue){ const ka = escalaVec('a', s, u), lw = Math.max(2.5,.45*u);
+      const az = -W*W*st[2];                                   // gravedad hacia el plano orbital (Hill)
+      const ax = 3*W*W*st[0], cxo = 2*W*st[4];                 // gradiente radial y Coriolis (en x), ≈ 0 aquí
+      if(Math.abs(s*ax*ka) > .8*u) flecha(c, X, Y, X, Y - s*ax*ka, COL.rojo, lw, 2*u);
+      if(Math.abs(s*cxo*ka) > .8*u) flecha(c, X, Y, X, Y - s*cxo*ka, COL.rojo, lw, 2*u);
+      const Lz = s*az*ka; if(Math.abs(Lz) > .8*u) flecha(c, X, Y, X + Lz, Y, COL.verde, lw, 2*u);
+      if(Math.abs(Lz) > 5*u) texto(c, '−ω²z', X + Lz, Y + 2.8*u, {tam:tam, color:COL.verde, serif:true, it:true, al:'center', lim:w});
+      if(Math.abs(s*ax*ka) > 3*u) texto(c, '3ω²x', X + 1.2*u, Y - s*ax*ka, {tam:tam, color:COL.rojo, serif:true, it:true, lim:w});
+    }
+    if(UI.vel){ const kv = escalaVec('v', s, u), dv = 2.6*u;     // por encima del eje, para no tapar ejes ni muelle
+      const ex = s*st[5]*kv, ey = -s*st[3]*kv, Lv = Math.hypot(ex, ey);
+      if(Lv > .8*u) flecha(c, X, Y - dv, X + ex, Y - dv + ey, COL.naranja, Math.max(2.5,.45*u), 2*u);
+      if(Lv > 2*u) texto(c, 'v', X + ex + ex/Lv*1.8*u, Y - dv + ey + ey/Lv*1.8*u, {tam:tam*1.1, it:true, serif:true, neg:true, color:COL.naranja, al:'center', lim:w}); }
+    punto(c, X, Y, 1.3*u, col, true);
+    etiM.push([X, Y, col]);
+  });
+  // rótulo M (se desvanece al pasar cerca de O, para no chocar con el rótulo de la nave)
+  etiM.forEach(([X, Y, col], k) => {
+    if(k > 0 && Math.abs(X - etiM[0][0]) < 4*u) return;
+    const a = Math.min(1, Math.max(0, (Math.abs(X - Ox) - 6*u)/(3*u))); if(a <= 0) return;
+    c.globalAlpha = a; texto(c, 'M', X, Y + 3.3*u, {tam:tam*1.1, it:true, serif:true, color:col, al:'center'}); c.globalAlpha = 1; });
+  dibujaRel.P = P; dibujaRel.s = s;
+}
+/* Escalas de los vectores: la mayor velocidad (o aceleración) del recorrido mide 13 unidades u */
+let cacheVec = {clave:''};
+function escalaVec(tipo, s, u){
+  const clave = [s, UI.visible.join(), NMUES, EJ.param.valor].join('|');
+  if(cacheVec.clave !== clave){
+    let mv = 1e-30, ma = 1e-30;
+    datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+      for(let i=0;i<NMUES;i++){ const o = 6*i, x = d.ex[o], z = d.ex[o+2], vx = d.ex[o+3], vy = d.ex[o+4], vz = d.ex[o+5];
+        mv = Math.max(mv, Math.hypot(vx, vz));
+        ma = Math.max(ma, Math.abs(W*W*z), Math.abs(3*W*W*x), Math.abs(2*W*vy)); } });
+    cacheVec = {clave, mv, ma};
+  }
+  return 13*u/(s*(tipo === 'v' ? cacheVec.mv : cacheVec.ma));
+}
+function calculaMaximos(){ cacheVec.clave = ''; }
+
+/* =====================================================================================
+   6. VISTA DESDE FUERA, EN PERSPECTIVA  (ejes S1: la nave en +x1 en t = 0, giro antihorario
+      visto desde +z1). Unidad de longitud: R.
+      Ampliación: solo la inclinación. La latitud β de M sobre el plano de la nave se dibuja con
+      tan β' = k tan β (la longitud y la distancia a E son las verdaderas). Un plano por E de
+      inclinación i se dibuja como un plano de inclinación arctan(k tan i), con la misma línea de nodos.
+   ===================================================================================== */
+const CAM0 = {az: 210*Math.PI/180, el: 22*Math.PI/180};   // cámara: azimut y elevación sobre el plano de la nave
+const CAM = {az: CAM0.az, el: CAM0.el};
+const DCAM = 6, RT = 0.26, LEJE = 0.17;                    // distancia de la cámara, radio de la Tierra, ejes de S2
+let amp3 = [];                                             // por caso: posiciones 3D (ampliada y real)
+
+function pos3(s, tt, k){
+  const X = R + s[0], Y = s[1], rho = Math.hypot(X, Y), q = Math.hypot(rho, s[2])/R;
+  const lam = W*tt + Math.atan2(Y, X), b = Math.atan(k*s[2]/rho), cb = Math.cos(b);
+  return [q*cb*Math.cos(lam), q*cb*Math.sin(lam), q*Math.sin(b)];
+}
+function calculaAmp(){
+  amp3 = datos.map(d => { const a = new Float64Array(3*NMUES), r = new Float64Array(3*NMUES), s = [0,0,0];
+    for(let i=0;i<NMUES;i++){ s[0] = d.ex[6*i]; s[1] = d.ex[6*i+1]; s[2] = d.ex[6*i+2];
+      const pa = pos3(s, i*T/NPV, kAmp), pr = pos3(s, i*T/NPV, 1);
+      for(let j=0;j<3;j++){ a[3*i+j] = pa[j]; r[3*i+j] = pr[j]; } }
+    // línea de nodos: n = r0 × v0 (absolutas, en t = 0 S1 y S2 coinciden); nodos según e_z × n
+    const [x0,y0,z0,u0,v0,w0] = d.ci, P0 = [R + x0, y0, z0], V0 = [u0 - W*y0, v0 + W*(R + x0), w0];
+    const n = [P0[1]*V0[2] - P0[2]*V0[1], P0[2]*V0[0] - P0[0]*V0[2], P0[0]*V0[1] - P0[1]*V0[0]];
+    let N = [-n[1], n[0], 0]; const lN = Math.hypot(N[0], N[1]), lnn = Math.hypot(n[0], n[1], n[2]);
+    N = (lN > 1e-12*lnn) ? [N[0]/lN, N[1]/lN, 0] : null;
+    return {a, r, nodos:N}; });
+  geo3.clave = '';
+}
+const dot3 = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+let geo3 = {clave:''};
+function geometria3(w, hDisp, u){
+  const ca = Math.cos(CAM.az), sa = Math.sin(CAM.az), ce = Math.cos(CAM.el), se = Math.sin(CAM.el);
+  const B = {d:[ce*ca, ce*sa, se], r:[-sa, ca, 0], u:[-se*ca, -se*sa, ce]};
+  const clave = [CAM.az, CAM.el, kAmp, UI.visible.join(), w, hDisp].join('|');
+  const pr1 = p => { const f = 1/(1 - dot3(p,B.d)/DCAM); return [dot3(p,B.r)*f, dot3(p,B.u)*f]; };
+  if(geo3.clave !== clave){
+    // encuadre: caja de la órbita de la nave (con los ejes de S2), las órbitas ampliadas y la línea de nodos
+    const pts = [];
+    for(let a=0;a<360;a+=6){ const c0 = Math.cos(a*Math.PI/180), s0 = Math.sin(a*Math.PI/180), m = 1 + LEJE + .06;
+      pts.push([c0,s0,0], [m*c0, m*s0, 0], [c0 - s0*(LEJE+.06), s0 + c0*(LEJE+.06), 0], [c0, s0, LEJE + .08], [c0, s0, -LEJE - .08]); }
+    amp3.forEach((A, ic) => { if(!UI.visible[ic]) return;
+      for(let i=0;i<NMUES;i+=30) pts.push([A.a[3*i], A.a[3*i+1], A.a[3*i+2]]);
+      if(A.nodos) pts.push([1.25*A.nodos[0], 1.25*A.nodos[1], 0], [-1.25*A.nodos[0], -1.25*A.nodos[1], 0]); });
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    pts.forEach(p => { const [X, Y] = pr1(p); x0 = Math.min(x0,X); x1 = Math.max(x1,X); y0 = Math.min(y0,Y); y1 = Math.max(y1,Y); });
+    const mx = 4*u, my = 4.5*u;
+    const K = Math.min((w - 2*mx)/(x1 - x0), (hDisp - 2*my)/(y1 - y0));
+    geo3 = {clave, K, cx: w/2 - K*(x0 + x1)/2, cy: hDisp/2 + K*(y0 + y1)/2 + .5*u};
+  }
+  const {K, cx, cy} = geo3, C = [DCAM*B.d[0], DCAM*B.d[1], DCAM*B.d[2]], cc = DCAM*DCAM - RT*RT;
+  return { B, K, cx, cy,
+    pr: p => { const f = K/(1 - dot3(p,B.d)/DCAM); return [cx + dot3(p,B.r)*f, cy - dot3(p,B.u)*f]; },
+    oculto: p => { const v = [p[0]-C[0], p[1]-C[1], p[2]-C[2]], a = dot3(v,v), b = dot3(C,v), disc = b*b - a*cc;
+                   if(disc <= 0) return false; const t1 = (-b - Math.sqrt(disc))/a; return t1 > 0 && t1 < 1; },
+    rTierra: K*RT/Math.sqrt(1 - RT*RT/(DCAM*DCAM)) };
+}
+/* Traza una curva 3D: tramos visibles con trazo normal y tramos tapados por la Tierra, atenuados.
+   Si se da «cerca», guarda los puntos que caen cerca de la nave (para colocar rótulos sin solapes). */
+function curva3(c, G, n, P3, estilo, cerca){
+  const vis = new Path2D(), ocu = new Path2D(), paso = n > 1000 ? 2 : 1; let ant = null, tipo = null;
+  for(let i=0;i<n;i++){ const p = P3(i), [X, Y] = G.pr(p), hid = G.oculto(p);
+    if(cerca && i % paso === 0){ const dx = X - cerca.x, dy = Y - cerca.y; if(dx*dx + dy*dy < cerca.r2) cerca.pts.push([X, Y, .5*estilo.lw]); }
+    if(ant){ const t = (hid && ant[2]) ? ocu : vis;
+      if(t !== tipo){ t.moveTo(ant[0], ant[1]); tipo = t; } t.lineTo(X, Y); }
+    ant = [X, Y, hid]; }
+  c.lineWidth = estilo.lw; c.strokeStyle = estilo.color; c.lineJoin = 'round'; c.lineCap = estilo.cap || 'round';
+  c.setLineDash(estilo.dash || []);
+  c.globalAlpha = (estilo.alfa || 1)*.22; c.stroke(ocu);
+  c.globalAlpha = (estilo.alfa || 1); c.stroke(vis);
+  c.globalAlpha = 1; c.setLineDash([]);
+}
+/* Rótulo junto a un punto (ax, ay): de 16 posiciones a distancia rad, la más despejada de «ocup»
+   ([x, y, radio]), con preferencia por la dirección «pref»; con memoria para que no salte. */
+const ROT = {};
+function coloca(nombre, ax, ay, pref, rad, rT, ocup, u){
+  let mejor = 0, sm = -1e9; const sc = [], hol = [], cand = [];
+  // candidatos en ángulos relativos a «pref»: el preferido sigue al eje de forma continua
+  [rad, rad + 1.3*u].forEach((rr, ir) => { for(let k=0;k<16;k++){ const da = Math.PI/8*(k <= 8 ? k : k - 16), a = pref + da;
+    const px = ax + rr*Math.cos(a), py = ay + rr*Math.sin(a);
+    let dmin = 1e9; for(const o of ocup){ const d = Math.hypot(px - o[0], py - o[1]) - o[2]; if(d < dmin) dmin = d; }
+    const s = Math.min(dmin - rT, .8*u) - .9*u*Math.abs(da)/Math.PI - .5*u*ir;
+    cand.push([da, rr]); sc.push(s); hol.push(dmin - rT); if(s > sm){ sm = s; mejor = sc.length - 1; } } });
+  let r = ROT[nombre];
+  if(r && hol[r.k] >= .2*u && sc[r.k] >= sm - .45*u) mejor = r.k;          // histéresis: no cambiar por poco
+  const a = pref + cand[mejor][0], rr = cand[mejor][1];
+  if(!r || !UI.jugando) r = {k:mejor, a, rr};                               // en pausa, a su sitio directamente
+  else { r.k = mejor; r.a += .22*Math.atan2(Math.sin(a - r.a), Math.cos(a - r.a)); r.rr += .22*(rr - r.rr); }  // reproduciendo, se desliza
+  ROT[nombre] = r;
+  const p = [ax + r.rr*Math.cos(r.a), ay + r.rr*Math.sin(r.a)];
+  ocup.push([p[0], p[1], rT]); return p;
+}
+function dibujaAbs(){
+  const {c, w, h, u} = prepara(document.getElementById('cAbs'));
+  const tam = Math.max(14, 3.0*u), hNota = 5.5*u;
+  const G = geometria3(w, h - hNota, u), B = G.B;
+  const k = UI.ampliada ? kAmp : 1, iAct = Math.min(NMUES-1, Math.round(UI.t/T*NPV));
+  const plano = 'rgba(95,95,95,.085)';
+  const circ = (rad, a0, a1, n) => { const o = []; for(let i=0;i<=n;i++){ const a = a0 + (a1 - a0)*i/n; o.push([rad*Math.cos(a), rad*Math.sin(a), 0]); } return o; };
+  // plano de la órbita de la nave (relleno muy tenue)
+  c.beginPath(); circ(1, 0, 2*Math.PI, 120).forEach((p, i) => { const [X,Y] = G.pr(p); i ? c.lineTo(X,Y) : c.moveTo(X,Y); });
+  c.closePath(); c.fillStyle = plano; c.fill();
+  // Tierra (no a escala): disco con sombreado suave
+  const [Ex, Ey] = G.pr([0,0,0]), rE = G.rTierra;
+  const gr = c.createRadialGradient(Ex - .38*rE, Ey - .42*rE, .05*rE, Ex, Ey, rE);
+  gr.addColorStop(0, 'rgb(246,249,254)'); gr.addColorStop(.55, COL.tierra); gr.addColorStop(1, 'rgb(192,206,234)');
+  c.beginPath(); c.arc(Ex, Ey, rE, 0, 2*Math.PI); c.fillStyle = gr; c.fill();
+  c.lineWidth = Math.max(1.5,.3*u); c.strokeStyle = COL.azul; c.stroke();
+  // la parte del plano que queda delante de la Tierra la tapa (semicorona cercana a la cámara)
+  c.save(); c.beginPath(); c.arc(Ex, Ey, rE, 0, 2*Math.PI); c.clip();
+  c.beginPath(); circ(1, CAM.az - Math.PI/2, CAM.az + Math.PI/2, 60).concat(circ(RT*.999, CAM.az + Math.PI/2, CAM.az - Math.PI/2, 40))
+    .forEach((p, i) => { const [X,Y] = G.pr(p); i ? c.lineTo(X,Y) : c.moveTo(X,Y); });
+  c.closePath(); c.fillStyle = plano; c.fill(); c.restore();
+  // posición de la nave: lo que se dibuje cerca se apunta para colocar después los rótulos
+  const aO = W*UI.t, O3 = [Math.cos(aO), Math.sin(aO), 0], [Ox, Oy] = G.pr(O3), Ohid = G.oculto(O3);
+  const cerca = {x:Ox, y:Oy, r2:(18*u)*(18*u), pts:[]};
+  const apunta = (X, Y, r) => { const dx = X - Ox, dy = Y - Oy; if(dx*dx + dy*dy < cerca.r2) cerca.pts.push([X, Y, r]); };
+  for(let j=0;j<96;j++) apunta(Ex + rE*Math.cos(j*Math.PI/48), Ey + rE*Math.sin(j*Math.PI/48), 1.1*u);   // contorno de la Tierra
+  // líneas de nodos (discontinuas, grises): de la Tierra hacia fuera, a los dos lados
+  let rotNodos = null;
+  amp3.forEach((A, ic) => { if(!UI.visible[ic] || !A.nodos) return; const N = A.nodos;
+    [1, -1].forEach(sg => curva3(c, G, 80, i => { const r = sg*(RT*1.001 + (1.25 - RT)*i/79); return [r*N[0], r*N[1], 0]; },
+      {lw:Math.max(1.5,.28*u), color:COL.gris, dash:[1.3*u, 1*u], cap:'butt'}, cerca));
+    if(!rotNodos) rotNodos = N; });
+  // órbita de la nave (gris) y sentido de giro
+  curva3(c, G, 721, i => [Math.cos(i*Math.PI/360), Math.sin(i*Math.PI/360), 0], {lw:Math.max(2,.35*u), color:COL.gris}, cerca);
+  { const a = CAM.az - .7, p1 = G.pr([Math.cos(a - .14), Math.sin(a - .14), 0]), p2 = G.pr([Math.cos(a), Math.sin(a), 0]);
+    flecha(c, p1[0], p1[1], p2[0], p2[1], COL.gris, Math.max(2,.35*u), 2.2*u); apunta(p2[0], p2[1], 1.3*u); }
+  // órbitas de M
+  amp3.forEach((A, ic) => { if(!UI.visible[ic]) return; const col = EJ.casos[ic].color, arr = UI.ampliada ? A.a : A.r;
+    const P3 = i => [arr[3*i], arr[3*i+1], arr[3*i+2]];
+    if(UI.tray) curva3(c, G, NMUES, P3, {lw:Math.max(2,.35*u), color:col, alfa:.3}, cerca);
+    else curva3(c, G, iAct + 1, P3, {lw:Math.max(2.5,.5*u), color:col}, cerca);
+    if(UI.tray) curva3(c, G, iAct + 1, P3, {lw:Math.max(2.5,.5*u), color:col});
+  });
+  // rótulo de la línea de nodos: junto a la línea, dentro de la órbita, en el sitio más despejado
+  // (de preferencia, debajo de la mitad cercana a la cámara); si no hay sitio limpio, no se pone
+  if(rotNodos){
+    c.font = (tam*.8) + 'px "Segoe UI", Arial, sans-serif'; const hw = c.measureText('línea de nodos').width/2, hh = .5*tam*.8;
+    const obst = [];                                   // muestras de lo dibujado: órbitas, nave, ejes
+    for(let j=0;j<120;j++) obst.push(G.pr([Math.cos(j*Math.PI/60), Math.sin(j*Math.PI/60), 0]));
+    amp3.forEach((A, ic) => { if(!UI.visible[ic]) return; const arr = UI.ampliada ? A.a : A.r;
+      for(let i=0;i<NMUES;i+=12) obst.push(G.pr([arr[3*i], arr[3*i+1], arr[3*i+2]]));
+      if(A.nodos && A.nodos !== rotNodos) for(let j=-25;j<=25;j++) obst.push(G.pr([j/20*A.nodos[0], j/20*A.nodos[1], 0])); });
+    for(let j=0;j<=12;j++) obst.push([Ox + (j - 6)*u, Oy], [Ox, Oy + (j - 6)*u]);
+    let mejor = null, sm = -1e9;
+    [1, -1].forEach(sg => [-1, 1].forEach(lado => [.55, .65, .75].forEach(f => {
+      const p1 = G.pr([sg*(f - .1)*rotNodos[0], sg*(f - .1)*rotNodos[1], 0]), p2 = G.pr([sg*(f + .1)*rotNodos[0], sg*(f + .1)*rotNodos[1], 0]);
+      let dx = p2[0] - p1[0], dy = p2[1] - p1[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      let nx = -dy, ny = dx; if(ny*lado < 0){ nx = -nx; ny = -ny; }
+      const d = hh*Math.abs(dx) + hw*Math.abs(dy) + 1.2*u, X = (p1[0] + p2[0])/2 + nx*d, Y = (p1[1] + p2[1])/2 + ny*d;
+      // holgura: distancia de la caja del rótulo a lo dibujado y al disco de la Tierra
+      let hol = 1e9; obst.forEach(o => { hol = Math.min(hol, Math.max(Math.abs(o[0] - X) - hw, Math.abs(o[1] - Y) - hh)); });
+      hol = Math.min(hol, Math.hypot(Math.max(0, Math.abs(X - Ex) - hw), Math.max(0, Math.abs(Y - Ey) - hh)) - rE);
+      if(X - hw < 2*u || X + hw > w - 2*u) hol = -1e9;
+      const sc = Math.min(hol, 1.5*u) - (dot3(rotNodos, B.d)*sg >= 0 ? 0 : .4*u) - (lado > 0 ? 0 : .3*u);
+      if(sc > sm){ sm = sc; mejor = [X, Y]; } })));
+    if(mejor && sm > .3*u){ texto(c, 'línea de nodos', mejor[0], mejor[1], {tam:tam*.8, color:COL.gris, al:'center'});
+      for(let j=-4;j<=4;j++) apunta(mejor[0] + j*hw/4, mejor[1], hh + .3*u); } }
+  // rótulo E: en la diagonal del disco más alejada de las líneas de nodos
+  { let mejor = null, dm = -1;
+    [[1,-1],[1,1],[-1,-1],[-1,1]].forEach(([sx, sy]) => { const q = [Ex + sx*.5*rE, Ey + sy*.5*rE]; let d = 1e9;
+      amp3.forEach((A, ic) => { if(!UI.visible[ic] || !A.nodos) return; const p1 = G.pr([A.nodos[0], A.nodos[1], 0]);
+        const vx = p1[0] - Ex, vy = p1[1] - Ey, L = Math.hypot(vx, vy) || 1; d = Math.min(d, Math.abs((q[0]-Ex)*vy - (q[1]-Ey)*vx)/L); });
+      if(d > dm + 1){ dm = d; mejor = q; } });
+    texto(c, 'E', mejor[0], mejor[1], {tam:tam, it:true, serif:true, color:COL.azul, al:'center', halo:false});
+    apunta(mejor[0], mejor[1], 1.3*u); }
+  // nave O y ejes del triedro orbital S2 (naranja): x radial, y avance, z normal
+  const ejes = [['x', [Math.cos(aO), Math.sin(aO), 0]], ['y', [-Math.sin(aO), Math.cos(aO), 0]], ['z', [0,0,1]]]
+    .map(([nom, e]) => { const p = G.pr([O3[0] + LEJE*e[0], O3[1] + LEJE*e[1], LEJE*e[2]]);
+      const dx = p[0] - Ox, dy = p[1] - Oy, L = Math.hypot(dx, dy) || 1; return {nom, p, dx:dx/L, dy:dy/L, L}; });
+  const ocup = cerca.pts; ocup.push([Ox, Oy, 1.6*u]);
+  ejes.forEach(e => { for(let j=1;j<=10;j++) ocup.push([Ox + e.dx*e.L*j/10, Oy + e.dy*e.L*j/10, j > 8 ? .8*u : .35*u]); });
+  c.globalAlpha = Ohid ? .3 : 1;
+  ejes.forEach(e => flecha(c, Ox, Oy, e.p[0], e.p[1], COL.naranja, Math.max(2,.35*u), 1.8*u));
+  c.globalAlpha = 1;
+  // partículas
+  amp3.forEach((A, ic) => { if(!UI.visible[ic]) return;
+    const p = pos3(estado(datos[ic].ex, UI.t), UI.t, k), [Mx, My] = G.pr(p); ocup.push([Mx, My, 1.7*u]);
+    c.globalAlpha = G.oculto(p) ? .3 : 1; punto(c, Mx, My, 1.3*u, EJ.casos[ic].color, true); c.globalAlpha = 1; });
+  c.globalAlpha = Ohid ? .3 : 1;
+  punto(c, Ox, Oy, 1.5*u, COL.azulOsc, true);
+  // rótulos: x, y, z junto a la punta de su eje; O, hacia el lado contrario a x y z
+  ejes.forEach(e => { const q = coloca('eje' + e.nom, e.p[0], e.p[1], Math.atan2(e.dy, e.dx), 2.4*u, 1.35*u, ocup, u);
+    texto(c, e.nom, q[0], q[1], {tam:tam*1.1, it:true, serif:true, color:COL.naranja, al:'center', lim:w}); });
+  { const [ex, ez] = [ejes[0], ejes[2]];             // contrario a x y z, pesados por su longitud en pantalla
+    const q = coloca('O', Ox, Oy, Math.atan2(-ex.dy*ex.L - ez.dy*ez.L, -ex.dx*ex.L - ez.dx*ez.L), 3.6*u, 1.6*u, ocup, u);
+    texto(c, 'O', q[0], q[1], {tam:tam*1.15, it:true, serif:true, al:'center'}); }
+  c.globalAlpha = 1;
+  // nota de escala
+  const iDib = Math.atan(kAmp*Math.tan(incReal()))*180/Math.PI;
+  texto(c, UI.ampliada ? `Inclinación ampliada ×${nf(k,0)} (dibujada ${nf(iDib,0)}°; real ${fmtSig(incReal()*180/Math.PI,2)}°) · Tierra no a escala`
+                       : 'Escala real: las dos órbitas no se distinguen · Tierra no a escala',
+        2*u, h - 2.6*u, {tam:tam*.82, color:COL.gris});
+  dibujaAbs.G = G;
+}
+/* inclinación real de la órbita de M (mayor de los casos visibles) */
+function incReal(){ let m = 0; datos.forEach((d, ic) => { if(!UI.visible[ic]) return;
+  const [x0,y0,z0,u0,v0,w0] = d.ci, P0 = [R + x0, y0, z0], V0 = [u0 - W*y0, v0 + W*(R + x0), w0];
+  const n = [P0[1]*V0[2] - P0[2]*V0[1], P0[2]*V0[0] - P0[0]*V0[2], P0[0]*V0[1] - P0[1]*V0[0]];
+  m = Math.max(m, Math.acos(Math.min(1, n[2]/Math.hypot(n[0], n[1], n[2])))); }); return m; }
+
+/* =====================================================================================
+   7. BUCLE, CONTROLES Y TECLADO
+   ===================================================================================== */
+function dibuja(){
+  dibujaRel(); dibujaAbs();
+  const tt = UI.t/T;
+  document.getElementById('reloj').innerHTML = `t = ${nf(tt,2)} T<small>${nf(UI.t/60,1)} min</small>`;
+  { const et = UI.jugando ? '❚❚ Pausa' : (UI.t >= EJ.vueltas*T - 1e-6 ? '▶ Otra vez' : '▶ Reproducir'), b = document.getElementById('bPlay'); if(b.textContent !== et) b.textContent = et; }
+}
+let tAnt = null;
+function bucle(ts){
+  if(UI.jugando){
+    if(tAnt !== null) UI.t += (ts - tAnt)/1000 * T/UI.segPorVuelta;
+    if(UI.t >= EJ.vueltas*T){ UI.t = EJ.vueltas*T; UI.jugando = false; }
+  }
+  tAnt = ts; dibuja(); requestAnimationFrame(bucle);
+}
+function rehaz(){ calcula(); calculaLimites(); calculaMaximos(); EJ.alCambiarParam(EJ.param.valor); }
+
+const $ = id => document.getElementById(id);
+function alterna(id, campo, boton){ UI[campo] = !UI[campo]; $(boton||id).classList.toggle('on', UI[campo]); }
+$('bPlay').onclick = () => { if(UI.t >= EJ.vueltas*T - 1e-6) UI.t = 0; UI.jugando = !UI.jugando; };
+$('bReset').onclick = () => { UI.t = 0; UI.jugando = false; };
+document.querySelectorAll('[data-vel]').forEach(b => b.onclick = () => {
+  UI.segPorVuelta = +b.dataset.vel; document.querySelectorAll('[data-vel]').forEach(o => o.classList.toggle('on', o === b)); });
+$('bVel').onclick = () => alterna('bVel','vel');
+$('bFue').onclick = () => alterna('bFue','fue');
+$('bTray').onclick = () => alterna('bTray','tray');
+$('bTray').classList.toggle('on', UI.tray);
+$('bCW').onclick = () => alterna('bCW','cwLin');
+$('bMuelle').onclick = () => alterna('bMuelle','muelle');
+$('bAmp').onclick = () => { UI.ampliada = true; $('bAmp').classList.add('on'); $('bReal').classList.remove('on'); };
+$('bReal').onclick = () => { UI.ampliada = false; $('bReal').classList.add('on'); $('bAmp').classList.remove('on'); };
+$('bInfo').onclick = () => { UI.info = !UI.info; $('info').classList.toggle('oculto', !UI.info); $('bInfo').classList.toggle('on', UI.info); };
+$('bFull').onclick = () => { try{ const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if(p && p.catch) p.catch(()=>{}); }catch(err){} };
+// casos
+EJ.casos.forEach((cs, i) => { const b = document.createElement('button'); b.className = UI.visible[i] ? 'on' : '';
+  b.innerHTML = `<span class="muestra" style="background:${cs.color}"></span>${cs.etiqueta}`;
+  b.onclick = () => { UI.visible[i] = !UI.visible[i]; if(!UI.visible.some(v=>v)){ UI.visible[i] = true; return; }
+                      b.classList.toggle('on', UI.visible[i]); calculaLimites(); };
+  $('grupoCasos').appendChild(b); });
+// parámetro (escala logarítmica)
+const lmin = Math.log(EJ.param.min), lmax = Math.log(EJ.param.max);
+$('etParam').textContent = EJ.param.etiqueta;
+const muestraParam = () => { $('vParam').textContent = '= ' + (EJ.param.unidad === 'm' ? fmtLong(EJ.param.valor) : fmtNum(EJ.param.valor) + ' ' + EJ.param.unidad); };
+$('rParam').value = Math.round(1000*(Math.log(EJ.param.valor) - lmin)/(lmax - lmin));
+$('rParam').oninput = e => { const l = lmin + (+e.target.value)/1000*(lmax - lmin); let v = Math.exp(l);
+  const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); EJ.param.valor = Math.round(v/p)*p; muestraParam(); rehaz(); };
+muestraParam();
+// cámara de la vista de fuera: se gira arrastrando con el ratón (o el dedo)
+{ const cv = $('cAbs'); let arr = null;
+  const muestraVista = () => { const mov = Math.abs(CAM.az - CAM0.az) > 1e-6 || Math.abs(CAM.el - CAM0.el) > 1e-6;
+    $('bVista').hidden = !mov; if(mov) $('bVista').style.top = ($('panelAbs').querySelector('h2').offsetHeight + 6) + 'px'; };
+  cv.addEventListener('pointerdown', e => { arr = {x:e.clientX, y:e.clientY, az:CAM.az, el:CAM.el, id:e.pointerId};
+    cv.setPointerCapture(e.pointerId); cv.classList.add('arrastrando'); });
+  cv.addEventListener('pointermove', e => { if(!arr || e.pointerId !== arr.id) return;
+    CAM.az = arr.az - (e.clientX - arr.x)*0.006;
+    CAM.el = Math.min(88, Math.max(-70, (arr.el + (e.clientY - arr.y)*0.006)*180/Math.PI))*Math.PI/180; muestraVista(); });
+  const fin = () => { arr = null; cv.classList.remove('arrastrando'); };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  $('bVista').onclick = () => { CAM.az = CAM0.az; CAM.el = CAM0.el; muestraVista(); };
+}
+// teclado
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT' && e.key !== ' ') return;
+  if(e.target.tagName === 'BUTTON' && e.key === ' ') e.target.blur();      // espacio = reproducir, no «pulsar» el último botón
+  const k = e.key.toLowerCase();
+  if(k === ' '){ e.preventDefault(); $('bPlay').click(); }
+  else if(k === 'r') $('bReset').click();
+  else if(k === 'arrowright'){ UI.jugando = false; UI.t = Math.min(EJ.vueltas*T, UI.t + T/48); }
+  else if(k === 'arrowleft'){ UI.jugando = false; UI.t = Math.max(0, UI.t - T/48); }
+  else if(k === 'v') $('bVel').click(); else if(k === 'g') $('bFue').click();
+  else if(k === 't') $('bTray').click(); else if(k === 'c') $('bCW').click();
+  else if(k === 'm') $('bMuelle').click(); else if(k === 'e') $('bInfo').click();
+  else if(k === 'f') $('bFull').click();
+  else if(k === 'a'){ UI.ampliada ? $('bReal').click() : $('bAmp').click(); }
+});
+rehaz();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>
