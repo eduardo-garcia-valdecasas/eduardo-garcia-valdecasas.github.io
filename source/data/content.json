@@ -1612,7 +1612,7 @@
           "es": "Dinámica relativa"
         },
         "kind": "theory",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-12-02_dinamica-relativa_teoria.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/dinamica-relativa_teoria.pdf",
         "pages": 53
       },
       {
@@ -1623,7 +1623,7 @@
           "es": "Punto sometido a ligaduras"
         },
         "kind": "problems",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-12-02_punto-sometido-a-ligaduras_problemas.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/punto-sometido-a-ligaduras_problemas.pdf",
         "pages": 88
       },
       {
@@ -1634,7 +1634,7 @@
           "es": "Punto sometido a ligaduras"
         },
         "kind": "theory",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-30_punto-sometido-a-ligaduras_teoria.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/punto-sometido-a-ligaduras_teoria.pdf",
         "pages": 62
       },
       {
@@ -1645,7 +1645,7 @@
           "es": "Dinámica orbital"
         },
         "kind": "problems",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-25_dinamica-orbital_problemas.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/dinamica-orbital_problemas.pdf",
         "pages": 80
       },
       {
@@ -1656,7 +1656,7 @@
           "es": "Problema de Kepler"
         },
         "kind": "theory",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-23_problema-de-kepler_teoria.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/problema-de-kepler_teoria.pdf",
         "pages": 52
       },
       {
@@ -1667,7 +1667,7 @@
           "es": "Punto libre"
         },
         "kind": "theory",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-18_punto-libre_teoria.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/punto-libre_teoria.pdf",
         "pages": 26
       },
       {
@@ -1678,7 +1678,7 @@
           "es": "Punto libre y movimientos centrales"
         },
         "kind": "problems",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-18_punto-libre-y-movimientos-centrales_problemas.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/punto-libre-y-movimientos-centrales_problemas.pdf",
         "pages": 24
       },
       {
@@ -1689,7 +1689,7 @@
           "es": "Movimiento rectilíneo"
         },
         "kind": "problems",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-16_movimiento-rectilineo_problemas.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/movimiento-rectilineo_problemas.pdf",
         "pages": 30
       },
       {
@@ -1700,7 +1700,7 @@
           "es": "Estática de sistemas de sólidos"
         },
         "kind": "problems",
-        "url": "assets/materials/mecanica-clasica/diapositivas/2026-11-11_estatica-sistemas-de-solidos_problemas.pdf",
+        "url": "assets/materials/mecanica-clasica/diapositivas/estatica-sistemas-de-solidos_problemas.pdf",
         "pages": 13
       }
     ]
