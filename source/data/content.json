@@ -1543,6 +1543,16 @@
   "materials": [],
   "course_materials": {
     "course": "classical-mechanics",
+    "topics": {
+      "5": {
+        "en": "Statics",
+        "es": "Estática"
+      },
+      "6": {
+        "en": "Particle dynamics",
+        "es": "Dinámica de la partícula"
+      }
+    },
     "notes": {
       "title": {
         "en": "Classical Mechanics: lecture notes (preliminary version)",
@@ -1565,8 +1575,8 @@
       }
     },
     "slides_intro": {
-      "en": "I teach on the blackboard and use slides to show the figures. Here is the latest version of the slides for each class, newest first. The slides are in Spanish.",
-      "es": "Doy las clases en la pizarra y uso diapositivas para mostrar las figuras. Aquí está la última versión de las diapositivas de cada clase, de la más reciente a la más antigua."
+      "en": "I teach on the blackboard and use slides to show the figures. Each class has the latest version of its slides: click a title to open it, or the PDF icon to download it.",
+      "es": "Doy las clases en la pizarra y uso diapositivas para mostrar las figuras. De cada clase está la última versión: pulsa el título para abrirla o el icono PDF para descargarla."
     },
     "slides": [
       {

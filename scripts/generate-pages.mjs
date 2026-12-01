@@ -29,7 +29,7 @@ const I={
     thesis:'Thesis',
     contactTitle:'Contact',
     contactText:'Email is the best way to reach me, whether it is about research, a possible PhD or a talk at a school.',
-    emailMe:'Email me',phdLink:'PhD enquiries',invite:'Talks at schools',explore:'Research and publications',
+    emailMe:'Email me',studentsQuestion:'Taking Classical Mechanics at ETSIAE?',studentsLink:'Class slides and notes →',phdLink:'PhD enquiries',invite:'Talks at schools',explore:'Research and publications',
     researchTitle:'Symmetry, holography<br>&amp; quantum fields.',
     researchLead:'I study the role of symmetry in quantum field theory, string theory and holography. My current work uses quantities from quantum information to measure symmetry breaking. Earlier projects range from particle phenomenology to supersymmetry breaking in string theory.',
     figureCaption:'A regular tiling of the hyperbolic disk by octagons. The disk is a constant-time slice of anti-de Sitter space, where holography is formulated.',
@@ -45,8 +45,8 @@ const I={
     phdIntro:'If you are interested in doing a PhD on a topic related to my research, please email me.',
     phdDetail:'Tell me briefly about your background and the topics that interest you, and include a link to your CV.',
     phdButton:'Email me about a PhD',phdSubject:'Prospective PhD enquiry',
-    teachingTitle:'Teaching.',teachingEyebrow:'Courses and supervision',outreachEyebrow:'Videos and school talks',talksEyebrow:'Research talks',
-    teachingLead:'The course I teach at the Universidad Politécnica de Madrid, and my earlier teaching and supervision at the Universidad Autónoma de Madrid.',
+    teachingTitle:'Teaching.',teachingEyebrow:'Teaching · 2026/27',outreachEyebrow:'Videos and school talks',talksEyebrow:'Research talks',
+    teachingLead:'I teach Classical Mechanics at the School of Aeronautical and Space Engineering (ETSIAE) of the Universidad Politécnica de Madrid. Here you will find the slides from each class and the lecture notes, in Spanish.',
     teachingCaption:'Phase-space orbits of a harmonic oscillator',
     courses:'Current teaching',
     materialTitle:'Course materials',
@@ -87,7 +87,7 @@ const I={
     thesis:'Tesis',
     contactTitle:'Contacto',
     contactText:'La mejor forma de contactar conmigo es por correo electrónico, ya sea para hablar de investigación, de un posible doctorado o de una charla en un centro educativo.',
-    emailMe:'Escríbeme',phdLink:'Consultas de doctorado',invite:'Charlas en centros educativos',explore:'Investigación y publicaciones',
+    emailMe:'Escríbeme',studentsQuestion:'¿Estudias Mecánica Clásica en la ETSIAE?',studentsLink:'Diapositivas de clase y apuntes →',phdLink:'Consultas de doctorado',invite:'Charlas en centros educativos',explore:'Investigación y publicaciones',
     researchTitle:'Simetría, holografía<br>y campos cuánticos.',
     researchLead:'Estudio el papel de las simetrías en la teoría cuántica de campos, la teoría de cuerdas y la holografía. En mi trabajo actual uso magnitudes de la información cuántica para medir la ruptura de simetrías. Mis proyectos anteriores van desde la fenomenología de partículas hasta la ruptura de supersimetría en teoría de cuerdas.',
     figureCaption:'Teselación regular del disco hiperbólico por octógonos. El disco es una sección a tiempo constante del espacio anti-de Sitter, donde se formula la holografía.',
@@ -103,8 +103,8 @@ const I={
     phdIntro:'Si te interesa hacer un doctorado sobre un tema relacionado con mi investigación, escríbeme.',
     phdDetail:'Cuéntame brevemente tu formación y los temas que te interesan, e incluye un enlace a tu CV.',
     phdButton:'Escríbeme sobre un doctorado',phdSubject:'Consulta sobre doctorado',
-    teachingTitle:'Docencia.',teachingEyebrow:'Asignaturas y dirección de trabajos',outreachEyebrow:'Vídeos y charlas en centros educativos',talksEyebrow:'Charlas de investigación',
-    teachingLead:'La asignatura que imparto en la Universidad Politécnica de Madrid, y mi docencia y dirección de trabajos anteriores en la Universidad Autónoma de Madrid.',
+    teachingTitle:'Docencia.',teachingEyebrow:'Docencia · curso 2026/27',outreachEyebrow:'Vídeos y charlas en centros educativos',talksEyebrow:'Charlas de investigación',
+    teachingLead:'Imparto Mecánica Clásica en la Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio (ETSIAE) de la Universidad Politécnica de Madrid. Aquí tienes las diapositivas de cada clase y los apuntes de teoría.',
     teachingCaption:'Órbitas de un oscilador armónico en el espacio de fases',
     courses:'Docencia actual',
     materialTitle:'Materiales de la asignatura',
@@ -176,7 +176,7 @@ function home(lang){
  const t=I[lang],prefix=lang==='es'?'../':'';
  const positions=data.positions.map(p=>`<li><span class="date">${h(p.years)}</span><div><strong>${h(L(p.institution,lang))}</strong><span class="detail">${h(L(p.detail,lang))}</span></div></li>`).join('');
  const education=data.education.map(e=>`<div><p class="year">${h(e.years)}</p><h3>${h(L(e.title,lang))}</h3><p>${h(e.institution)}${e.detail?`<br>${h(L(e.detail,lang))}`:''}</p></div>`).join('');
- return `<div class="container"><section class="home-hero"><div class="reveal"><p class="eyebrow">${h(t.theoretical)} <span class="dot" aria-hidden="true"></span> Madrid</p><h1>Eduardo<span>García-Valdecasas</span></h1><p class="role">${h(data.role[lang])}<small>${h(t.dept)} · ETSIAE · ${h(data.role.institution)}</small></p><div class="bio">${data.bio[lang].map(p=>`<p>${h(p)}</p>`).join('')}</div><div class="button-row">${button(t.explore,'research.html')}${emailLink(t.emailMe,'','text-link')}</div>${emailFallback}</div><figure class="portrait-wrap reveal"><div class="portrait-frame"><div class="portrait-crop"><img src="${prefix}assets/portrait.jpg" width="1204" height="1600" fetchpriority="high" alt="Eduardo García-Valdecasas"></div></div></figure></section><div class="research-strip"><p class="section-label">${h(t.researchInterests)}</p><div class="interests">${t.interests.map(x=>`<span>${h(x)}</span>`).join('')}</div></div><section class="background-section" aria-labelledby="background-title"><div><p class="eyebrow">${h(t.profile)}</p><h2 id="background-title">${h(t.positions)}</h2><p class="intro">${h(t.profileIntro)}</p></div><ol class="academic-list">${positions}</ol></section><section class="education-summary" aria-labelledby="education-title"><h2 id="education-title" class="section-label">${h(t.education)}</h2><div class="education-grid">${education}</div></section><section class="contact-band" id="contact" aria-labelledby="contact-title"><div><h2 id="contact-title">${h(t.contactTitle)}</h2><p>${h(t.contactText)}</p></div><div class="button-row">${emailLink(t.emailMe)}${textLink(t.phdLink,'research.html#phd')}${textLink(t.invite,'outreach.html#invite')}</div></section></div>${personJsonLd()}`;
+ return `<div class="container"><section class="home-hero"><div class="reveal"><p class="eyebrow">${h(t.theoretical)} <span class="dot" aria-hidden="true"></span> Madrid</p><h1>Eduardo<span>García-Valdecasas</span></h1><p class="role">${h(data.role[lang])}<small>${h(t.dept)} · ETSIAE · ${h(data.role.institution)}</small></p><div class="bio">${data.bio[lang].map(p=>`<p>${h(p)}</p>`).join('')}</div><div class="button-row">${button(t.explore,'research.html')}${emailLink(t.emailMe,'','text-link')}</div>${emailFallback}${data.course_materials?`<p class="students-note">${h(t.studentsQuestion)} <a href="teaching.html#slides">${h(t.studentsLink)}</a></p>`:''}</div><figure class="portrait-wrap reveal"><div class="portrait-frame"><div class="portrait-crop"><img src="${prefix}assets/portrait.jpg" width="1204" height="1600" fetchpriority="high" alt="Eduardo García-Valdecasas"></div></div></figure></section><div class="research-strip"><p class="section-label">${h(t.researchInterests)}</p><div class="interests">${t.interests.map(x=>`<span>${h(x)}</span>`).join('')}</div></div><section class="background-section" aria-labelledby="background-title"><div><p class="eyebrow">${h(t.profile)}</p><h2 id="background-title">${h(t.positions)}</h2><p class="intro">${h(t.profileIntro)}</p></div><ol class="academic-list">${positions}</ol></section><section class="education-summary" aria-labelledby="education-title"><h2 id="education-title" class="section-label">${h(t.education)}</h2><div class="education-grid">${education}</div></section><section class="contact-band" id="contact" aria-labelledby="contact-title"><div><h2 id="contact-title">${h(t.contactTitle)}</h2><p>${h(t.contactText)}</p></div><div class="button-row">${emailLink(t.emailMe)}${textLink(t.phdLink,'research.html#phd')}${textLink(t.invite,'outreach.html#invite')}</div></section></div>${personJsonLd()}`;
 }
 function authorName(a){
  if(/Garc[ií].*Valdecasas/.test(a.name))return '<strong>Eduardo García-Valdecasas</strong>';
@@ -208,33 +208,60 @@ function materials(lang){
  const labels=lang==='es'?{notes:'Apuntes',exercises:'Problemas resueltos',animation:'Animación',video:'Vídeo'}:{notes:'Notes',exercises:'Worked exercises',animation:'Animation',video:'Video'};
  return '<section class="teaching-materials"><div class="section-header"><h2>'+h(t.materialTitle)+'</h2></div><ul class="material-list">'+data.materials.map(m=>'<li><div><span class="section-label">'+h(labels[m.kind]??m.kind)+'</span><h3>'+external(m.title[lang],lang==='es'&&m.url.startsWith('assets/')?'../'+m.url:m.url)+'</h3>'+(m.description?.[lang]?'<p>'+h(m.description[lang])+'</p>':'')+'</div></li>').join('')+'</ul></section>';
 }
-const fileSize=async url=>{const bytes=(await fs.stat(path.join(root,'source',url))).size;return bytes>=1e6?(bytes/1048576).toFixed(1)+' MB':Math.round(bytes/1024)+' KB';};
-const pdfIcon='<svg class="pdf-icon" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 4h17l5 5v21H6zM22 4v7h6M10 16h13M10 21h13M10 26h8"/></svg>';
+const fileSize=async url=>{const bytes=(await fs.stat(path.join(root,'source',url))).size;const mb=bytes/1048576;return mb>=1?mb.toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' KB';};
+const localSize=(size,lang)=>lang==='es'?size.replace('.',','):size;
+const downloadIcon='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg>';
+const teachingIcons={
+ slides:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="1"/><path d="M20 28v5M14 33h12"/><ellipse cx="20" cy="18" rx="7" ry="4.5"/><circle cx="20" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
+ notes:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10c-4-2.5-9-3-14-2v23c5-1 10-.5 14 2 4-2.5 9-3 14-2V8c-5-1-10-.5-14 2zM20 10v23"/></svg>'
+};
+const TT={
+ en:{slidesTitle:'Class slides',notesTitle:'Lecture notes',theory:'Theory',problems:'Problems',topic:'Topic',decks:n=>n===1?'1 set of slides':`${n} sets of slides`,
+  slidesCount:n=>`${n} slides`,lastClass:'Latest',download:'Download',badge:'Preliminary · under construction',pages:'pages',version:'Version of',
+  openNotes:'Open the notes',downloadNotes:'Download',origin:'About these notes',emailLabel:'Email me',emailSubject:'Error in the Classical Mechanics notes',
+  previous:'Earlier teaching and supervision',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Courses',
+  quickNotes:'Preliminary version · 486 pages'},
+ es:{slidesTitle:'Diapositivas de clase',notesTitle:'Apuntes de teoría',theory:'Teoría',problems:'Problemas',topic:'Tema',decks:n=>n===1?'1 presentación':`${n} presentaciones`,
+  slidesCount:n=>`${n} diapositivas`,lastClass:'Más reciente',download:'Descargar',badge:'Preliminar · en construcción',pages:'páginas',version:'Versión del',
+  openNotes:'Abrir los apuntes',downloadNotes:'Descargar',origin:'Sobre estos apuntes',emailLabel:'Escríbeme',emailSubject:'Errata en los apuntes de Mecánica Clásica',
+  previous:'Docencia anterior y trabajos dirigidos',previousNote:'Universidad Autónoma de Madrid · 2016–2019',previousCourses:'Asignaturas',
+  quickNotes:'Versión preliminar · 486 páginas'}
+};
 async function courseMaterials(lang){
  const cm=data.course_materials;if(!cm)return '';
- const es=lang==='es',pre=u=>es&&u.startsWith('assets/')?'../'+u:u,n=cm.notes;
- const course=data.teaching.find(c=>c.id===cm.course);
- const T=es?{label:'Materiales de la asignatura',title:course.title_es,notes:'Apuntes de teoría',badge:'Preliminar · en construcción',download:'Descargar los apuntes',version:'Versión del',slides:'Diapositivas de clase',pages:'páginas',slidesN:'diapositivas',topic:'Tema',kind:{theory:'Teoría',problems:'Problemas'},jumpNotes:'Apuntes',jumpSlides:'Diapositivas',origin:'Origen de los apuntes',lang:'En español'}
-  :{label:'Course materials',title:course.title_en,notes:'Lecture notes',badge:'Preliminary · under construction',download:'Download the notes',version:'Version of',slides:'Class slides',pages:'pages',slidesN:'slides',topic:'Topic',kind:{theory:'Theory',problems:'Problems'},jumpNotes:'Notes',jumpSlides:'Slides',origin:'Where these notes come from',lang:'In Spanish'};
- const notesSize=await fileSize(n.url);
- const rows=[];
- for(const sl of cm.slides){
-  const size=await fileSize(sl.url);
-  rows.push(`<li class="slide-item"><time datetime="${h(sl.date)}">${h(dateFormat(lang,{day:'numeric',month:'short',year:'numeric'}).format(new Date(sl.date)))}</time><div><p class="slide-meta"><span class="kind kind-${h(sl.kind)}">${h(T.kind[sl.kind])}</span> ${h(T.topic)} ${h(sl.topic)}</p><h4><a href="${h(pre(sl.url))}" target="_blank" rel="noopener">${h(sl.title[lang])}</a></h4></div><a class="slide-download" href="${h(pre(sl.url))}" target="_blank" rel="noopener" aria-label="${h(sl.title[lang])}: PDF, ${sl.pages} ${h(T.slidesN)}, ${size}">PDF<span>${sl.pages} ${h(T.slidesN)} · ${size}</span></a></li>`);
+ const es=lang==='es',T=TT[lang],pre=u=>es&&u.startsWith('assets/')?'../'+u:u,n=cm.notes;
+ const shortDate=iso=>dateFormat(lang,{day:'numeric',month:'short'}).format(new Date(iso)).replace('.','');
+ const weekday=iso=>dateFormat(lang,{weekday:'long'}).format(new Date(iso));
+ const notesSize=localSize(await fileSize(n.url),lang);
+ // Group the decks by topic (newest topic first), then by class date (newest first).
+ const topics=[];
+ for(const sl of [...cm.slides].sort((a,b)=>b.date.localeCompare(a.date))){
+  let tp=topics.find(x=>x.id===sl.topic);if(!tp)topics.push(tp={id:sl.topic,days:[]});
+  let day=tp.days.find(d=>d.date===sl.date);if(!day)tp.days.push(day={date:sl.date,decks:[]});
+  day.decks.push({...sl,size:localSize(await fileSize(sl.url),lang)});
  }
- return `<section class="course-materials" id="materials" aria-labelledby="materials-title"><div class="section-header"><div><p class="section-label">${h(T.label)}</p><h2 id="materials-title">${h(T.title)}</h2></div><nav class="materials-jump" aria-label="${h(T.label)}"><a href="#notes">${h(T.jumpNotes)}</a><a href="#slides">${h(T.jumpSlides)}</a></nav></div>`+
- `<article class="notes-card" id="notes" aria-labelledby="notes-title"><div class="notes-head">${pdfIcon}<div><p class="preliminary-badge">${h(T.badge)}</p><h3 id="notes-title">${h(n.title[lang])}</h3><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))} · ${n.pages} ${h(T.pages)} · PDF ${notesSize}${es?'':' · '+h(T.lang)}</p></div></div>`+
- `<div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])} ${emailLink(es?'Escribir un correo':'Send an email',es?'Errata en los apuntes de Mecánica Clásica':'Error in the Classical Mechanics notes','text-link')}</p></div></div>`+
- `<div class="notes-origin"><h4>${h(T.origin)}</h4><p>${h(n.origin[lang])}</p></div>`+
- `<a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.download)} (PDF, ${notesSize})${arrow}</a></article>`+
- `<div class="slides-block" id="slides"><h3>${h(T.slides)}</h3><p class="slides-intro">${h(cm.slides_intro[lang])}</p><ol class="slide-list">${rows.join('')}</ol></div></section>`;
+ topics.sort((a,b)=>Number(b.id)-Number(a.id));
+ const latest=cm.slides.map(s=>s.date).sort().at(-1);
+ const deck=d=>`<li class="deck"><span class="deck-kind kind-${h(d.kind)}">${h(T[d.kind])}</span><a class="deck-title" href="${h(pre(d.url))}" target="_blank" rel="noopener">${h(d.title[lang])}</a><span class="deck-meta">${h(T.slidesCount(d.pages))} · ${h(d.size)}</span><a class="deck-download" href="${h(pre(d.url))}" download aria-label="${h(T.download)}: ${h(d.title[lang])} (PDF, ${h(d.size)})">${downloadIcon}<span>PDF</span></a></li>`;
+ const topicBlocks=topics.map(tp=>{
+  const count=tp.days.reduce((s,d)=>s+d.decks.length,0);
+  return `<section class="slide-topic" aria-labelledby="topic-${h(tp.id)}"><header class="topic-head"><h3 id="topic-${h(tp.id)}"><span class="topic-number">${h(T.topic)} ${h(tp.id)}</span>${h(L(cm.topics?.[tp.id],lang)??'')}</h3><span class="topic-count">${h(T.decks(count))}</span></header><ol class="class-list">${tp.days.map(day=>`<li class="class-day${day.date===latest?' is-latest':''}"><div class="class-date"><time datetime="${h(day.date)}">${h(shortDate(day.date))}</time><span>${h(weekday(day.date))}</span>${day.date===latest?`<span class="latest-tag">${h(T.lastClass)}</span>`:''}</div><ul class="deck-list">${day.decks.map(deck).join('')}</ul></li>`).join('')}</ol></section>`;
+ }).join('');
+ const quick=`<nav class="quick-access" aria-label="${h(I[lang].materialTitle)}"><a class="quick-card" href="#slides"><span class="quick-icon">${teachingIcons.slides}</span><span class="quick-text"><strong>${h(T.slidesTitle)}</strong><span>${h(T.decks(cm.slides.length))} · ${h(T.lastClass.toLowerCase())}: ${h(shortDate(latest))}</span></span><span class="quick-arrow" aria-hidden="true">↓</span></a><a class="quick-card" href="#notes"><span class="quick-icon">${teachingIcons.notes}</span><span class="quick-text"><strong>${h(T.notesTitle)}</strong><span>${h(T.quickNotes)}</span></span><span class="quick-arrow" aria-hidden="true">↓</span></a></nav>`;
+ const slides=`<section class="slides-section" id="slides" aria-labelledby="slides-title"><div class="block-head"><h2 id="slides-title">${h(T.slidesTitle)}</h2><p>${h(cm.slides_intro[lang])}</p></div>${topicBlocks}</section>`;
+ const notes=`<section class="notes-section" id="notes" aria-labelledby="notes-title"><div class="block-head"><h2 id="notes-title">${h(T.notesTitle)}</h2></div><div class="notes-card"><div class="notes-main"><p class="preliminary-badge">${h(T.badge)}</p><h3>${h(n.title[lang])}</h3><p class="notes-meta">${h(T.version)} ${h(longDate(n.version,lang))}<br>${n.pages} ${h(T.pages)} · PDF · ${h(notesSize)}</p><div class="notes-actions"><a class="button" href="${h(pre(n.url))}" target="_blank" rel="noopener">${h(T.openNotes)}${arrow}</a><a class="text-link" href="${h(pre(n.url))}" download>${h(T.downloadNotes)} (${h(notesSize)})${downloadIcon}</a></div></div><div class="notes-side"><div class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18v.5"/></svg><div><p><strong>${h(n.disclaimer[lang])}</strong></p><p>${h(n.errata[lang])}</p>${emailLink(T.emailLabel,T.emailSubject,'text-link')}</div></div><div class="notes-origin"><h4>${h(T.origin)}</h4><p>${h(n.origin[lang])}</p></div></div></div></section>`;
+ return {quick,body:slides+notes};
 }
 async function teaching(lang){
- const t=I[lang],join=list=>new Intl.ListFormat(lang,{style:'long',type:'conjunction'}).format(list);
- const courses=data.teaching.map(c=>`<article class="course"><p class="course-meta">${h(c.school)} · UPM · ${h(c.year)}</p><h2>${h(c['title_'+lang])}</h2><p class="description">${h(c['detail_'+lang])}</p></article>`).join('');
+ const t=I[lang],T=TT[lang],join=list=>new Intl.ListFormat(lang,{style:'long',type:'conjunction'}).format(list);
+ const course=data.teaching[0];
+ const cm=data.course_materials?await courseMaterials(lang):null;
  const previous=data.previous_teaching.map(c=>`<li>${h(t.previousTeachingItem(c))}</li>`).join('');
  const rows=data.supervision.map(s=>`<tr><td>${h(s.student)}</td><td>${h(s.thesis)}</td><td>${h(s.period)}</td><td>${h(join(s.co_supervisors))}</td></tr>`).join('');
- return `<div class="container"><section class="page-hero with-figure"><div><p class="eyebrow">${h(t.teachingEyebrow)}</p><h1>${t.teachingTitle}</h1><p class="lede">${h(t.teachingLead)}</p></div><figure class="scientific-figure">${dynamics(lang)}<figcaption class="figure-caption">${h(t.teachingCaption)}</figcaption></figure></section><section class="courses current-courses" aria-labelledby="courses-title"><h2 id="courses-title" class="section-label">${h(t.courses)}</h2>${courses}</section>${data.course_materials?await courseMaterials(lang)+(data.materials?.length?materials(lang):''):materials(lang)}<section class="teaching-history" aria-labelledby="teaching-history-title"><h2 id="teaching-history-title">${h(t.previousTeaching)}</h2><ul class="plain-list">${previous}</ul></section><section class="supervision-section" aria-labelledby="supervision-title"><h2 id="supervision-title">${h(t.supervision)}</h2><p>${h(t.supervisionIntro)}</p><div class="table-scroll"><table class="supervision-table"><thead><tr><th scope="col">${h(t.student)}</th><th scope="col">${h(t.project)}</th><th scope="col">${h(t.period)}</th><th scope="col">${h(t.with)}</th></tr></thead><tbody>${rows}</tbody></table></div></section></div>`;
+ const facts=lang==='es'?[course.school+' · UPM','2.º curso del Grado en Ingeniería Aeroespacial','6 ECTS']:[course.school+' · UPM','Second year, BSc in Aerospace Engineering','6 ECTS'];
+ const hero=`<section class="page-hero with-figure teaching-hero"><div><p class="eyebrow">${h(t.teachingEyebrow)}</p><h1>${h(course['title_'+lang])}.</h1><p class="lede">${h(t.teachingLead)}</p><ul class="course-facts">${facts.map(f=>`<li>${h(f)}</li>`).join('')}</ul></div><figure class="scientific-figure">${dynamics(lang)}<figcaption class="figure-caption">${h(t.teachingCaption)}</figcaption></figure></section>`;
+ const earlier=`<details class="earlier-teaching"><summary><span class="earlier-title">${h(T.previous)}</span><span class="earlier-note">${h(T.previousNote)}</span></summary><div class="earlier-body"><h3>${h(T.previousCourses)}</h3><ul class="plain-list">${previous}</ul><h3>${h(t.supervision)}</h3><p class="earlier-intro">${h(t.supervisionIntro)}</p><div class="table-scroll"><table class="supervision-table"><thead><tr><th scope="col">${h(t.student)}</th><th scope="col">${h(t.project)}</th><th scope="col">${h(t.period)}</th><th scope="col">${h(t.with)}</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`;
+ return `<div class="container">${hero}${cm?cm.quick+cm.body:''}${data.materials?.length||!cm?materials(lang):''}${earlier}</div>`;
 }
 function video(v,lang,isOutreach=false){
  const t=I[lang],id=v.id,title=v.display_title??v.title;
