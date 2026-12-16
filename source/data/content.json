@@ -1615,6 +1615,17 @@
           "en": "Impulsive motion",
           "es": "Percusiones"
         },
+        "kind": "problems",
+        "url": "assets/materials/mecanica-clasica/diapositivas/percusiones_problemas.pdf",
+        "pages": 88
+      },
+      {
+        "date": "2026-12-16",
+        "chapter": "14",
+        "title": {
+          "en": "Impulsive motion",
+          "es": "Percusiones"
+        },
         "kind": "theory",
         "url": "assets/materials/mecanica-clasica/diapositivas/percusiones_teoria.pdf",
         "pages": 31
