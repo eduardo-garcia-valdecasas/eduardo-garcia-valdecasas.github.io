@@ -1603,6 +1603,27 @@
         "es": "Percusiones"
       }
     },
+    "notes": {
+      "title": {
+        "en": "Classical Mechanics: lecture notes (short edition)",
+        "es": "Mecánica Clásica: apuntes de teoría (edición corta)"
+      },
+      "url": "assets/materials/mecanica-clasica/apuntes/mecanica-clasica-apuntes.pdf",
+      "pages": 291,
+      "version": "2026-12-24",
+      "origin": {
+        "en": "These notes, in Spanish, are a modernised version of Teoría de Mecánica Clásica, by Manuel Ruiz Delgado (ETSIAE, 2021), the official notes of the course. The content, approach and notation come from that work. The text, figures and layout were produced with artificial intelligence (Claude, by Anthropic), under my direction.",
+        "es": "Estos apuntes son una versión modernizada de Teoría de Mecánica Clásica, de Manuel Ruiz Delgado (ETSIAE, 2021), los apuntes oficiales de la asignatura. El contenido, el enfoque y la notación proceden de esa obra. El texto, las figuras y la maquetación se han elaborado con inteligencia artificial (Claude, de Anthropic), bajo mi dirección."
+      },
+      "disclaimer": {
+        "en": "The official course notes remain the reference.",
+        "es": "La referencia de la asignatura siguen siendo los apuntes oficiales."
+      },
+      "errata": {
+        "en": "If you spot an error, or something that does not match the official notes, please tell me, in class or by email.",
+        "es": "Si encuentras una errata, o algo que no coincide con los apuntes oficiales, dímelo en clase o por correo."
+      }
+    },
     "slides_intro": {
       "en": "Slides that accompany the blackboard lectures.",
       "es": "Diapositivas que acompañan a las clases de pizarra."
@@ -1753,7 +1774,7 @@
       }
     ]
   },
-  "updated": "2026-12-16",
+  "updated": "2026-12-25",
   "contact_code": "18.19.1o.14.1n.19.12.2v.1a.14.1n.16.w.14.2v.1r.14.11.19.18.16.14.1m.14.1m.9.1a.10.14.w.11.2v.16.12.10",
   "previous_teaching": [
     {
